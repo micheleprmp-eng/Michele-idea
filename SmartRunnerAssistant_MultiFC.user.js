@@ -2867,6 +2867,63 @@
         }
         throw new Error('il file continua a cambiare, riprovo piu\' tardi');
     }
+    // ------------------------------------------------------------ v2.4: test di scrittura SharePoint
+    // Scrive "SRA test hh:mm:ss" in una cella VUOTA scelta da te, rilegge il file per vedere se c'e' davvero, poi la svuota.
+    var spt = { busy: false };
+    function sptShow(lines) {
+        el.spTestOut.innerHTML = lines.map(function (x) {
+            var c = x[0] === 'ok' ? '#1e8449' : x[0] === 'err' ? '#c0392b' : '#667';
+            var ic = x[0] === 'ok' ? '✓ ' : x[0] === 'err' ? '✗ ' : '… ';
+            return '<div style="color:' + c + '">' + ic + esc(x[1]) + '</div>';
+        }).join('');
+    }
+    async function spTest() {
+        if (spt.busy) { return; }
+        var L = [], step = function (k, m) { if (L.length && L[L.length - 1][0] === 'run') { L.pop(); } L.push([k, m]); sptShow(L); };
+        var sheetIn = String(el.spTestSheet.value || '').trim(), addr = String(el.spTestCell.value || '').trim().toUpperCase();
+        if (!spSavedUrl()) { step('err', 'Manca il link del file SharePoint (Excel).'); return; }
+        if (!/^[A-Z]{1,3}[1-9]\d*$/.test(addr)) { step('err', 'Scrivi una cella valida, per esempio Z1.'); return; }
+        var p = spPaths(spSavedUrl());
+        if (!p) { step('err', 'Il link non punta a un file Excel (.xlsx).'); return; }
+        spt.busy = true; el.spTestGo.disabled = true;
+        try {
+            step('run', 'Scarico il file...');
+            await spEnsureLib(); await spEnsureZip();
+            var d = await spDownloadE(p);
+            var wb = SP_SJS.read(new Uint8Array(d.buf), { type: 'array' });
+            step('ok', 'Lettura del file riuscita (' + Math.round(d.buf.byteLength / 1024) + ' KB, fogli: ' + wb.SheetNames.join(', ') + ')');
+            var sheet = wb.SheetNames.filter(function (n) { return qpNorm(n) === qpNorm(sheetIn || qpSheetName()); })[0];
+            if (!sheet) { step('err', 'Non trovo il foglio "' + (sheetIn || qpSheetName()) + '" nel file.'); return; }
+            var before = spCellText(wb.Sheets[sheet], addr);
+            if (before) { step('err', 'La cella ' + sheet + '!' + addr + ' non e\' vuota ("' + before.slice(0, 30) + '"): scegline una vuota.'); return; }
+            if (!confirm('Scrivo "SRA test" nella cella ' + addr + ' del foglio ' + sheet + ' (e\' vuota), controllo che ci sia e poi la svuoto. Procedo?')) { step('err', 'Test annullato.'); return; }
+            step('run', 'Chiedo a SharePoint il permesso di scrivere...');
+            await spDigest(p);
+            step('ok', 'SharePoint accetta richieste di modifica dal tuo login');
+            var val = 'SRA test ' + qpHM() + ':' + ('0' + new Date().getSeconds()).slice(-2);
+            step('run', 'Scrivo "' + val + '" in ' + sheet + '!' + addr + '...');
+            var ed = [{ ref: { sheet: sheet, addr: addr }, val: val }];
+            var r1 = await spCommit(ed);
+            if (!r1.n) { step('err', 'Non scritto: ' + (ed[0].err || 'motivo sconosciuto')); return; }
+            step('ok', 'File salvato su SharePoint');
+            step('run', 'Rileggo il file per controllare...');
+            await qwSleep(2500);
+            var d2 = await spDownloadE(p), wb2 = SP_SJS.read(new Uint8Array(d2.buf), { type: 'array' });
+            var now = spCellText(wb2.Sheets[sheet], addr);
+            if (now !== val.toUpperCase()) { step('err', 'Riletto: nella cella c\'e\' "' + now + '" invece di "' + val + '"'); return; }
+            step('ok', 'Verificato: nel file su SharePoint la cella ' + addr + ' contiene "' + val + '"');
+            if (el.spTestKeep.checked) { step('ok', 'TEST RIUSCITO. Ho lasciato il testo nella cella: aprila in Excel per vederlo, poi cancellalo.'); qpWLine('Test SharePoint riuscito (' + sheet + '!' + addr + ')'); return; }
+            step('run', 'Svuoto la cella di prova...');
+            var ed2 = [{ ref: { sheet: sheet, addr: addr }, val: '' }];
+            var r2 = await spCommit(ed2);
+            if (!r2.n) { step('err', 'Scrittura OK, ma non riesco a svuotare la cella (' + (ed2[0].err || '?') + '): cancellala a mano.'); return; }
+            step('ok', 'Cella svuotata. TEST RIUSCITO: lo script scrive su SharePoint.');
+            qpWLine('Test SharePoint riuscito (' + sheet + '!' + addr + ')');
+        } catch (e) {
+            step('err', 'Errore: ' + (e && (e.message || e.msg) || e));
+            qpWLine('Test SharePoint: ' + (e && (e.message || e.msg) || e));
+        } finally { spt.busy = false; el.spTestGo.disabled = false; }
+    }
     // Stesso flusso di qpRead ma da SharePoint. Riusa qpPick/qpShowTable/qpDoImport invariati.
     function spRead(opts) {
         if (qpBusy) { return; }
@@ -2905,7 +2962,15 @@
         if (el.qpLinkRow) { el.qpLinkRow.style.display = sp ? 'none' : ''; }
         if (el.spLinkRow) { el.spLinkRow.style.display = sp ? '' : 'none'; }
         if (el.qpTitle) { el.qpTitle.textContent = sp ? 'SharePoint' : 'Quip'; }
-        if (el.qpBtn) { el.qpBtn.textContent = sp ? 'SharePoint' : 'Quip'; }
+        if (el.qpBtn) { el.qpBtn.textContent = srcTxt(t('Pannello Quip')); }
+        if (el.wrHead) { el.wrHead.textContent = srcName(); }
+        if (el.wrTxt) { el.wrTxt.textContent = srcTxt(' ' + t('Scrivi sul Quip (bin, mod, status e descrizioni mancanti). Spento = solo lettura')); }
+        if (el.azlTxt) { el.azlTxt.textContent = srcTxt(' ' + t('Con Aztec scrivi il login nel Quip (lo chiede la prima volta nel turno)')); }
+        if (el.avQuipBox) { el.avQuipBox.style.display = sp ? 'none' : ''; }
+        if (el.avSpBox) { el.avSpBox.style.display = sp ? '' : 'none'; }
+        if (el.avPanelNote) { el.avPanelNote.textContent = srcTxt('Il pannello Quip ha foglio, importazione, Simulazione / Attiva, Scrivi ora e il registro.'); }
+        if (el.qtBox) { el.qtBox.style.display = sp ? 'none' : ''; }
+        if (el.spTestBox) { el.spTestBox.style.display = sp ? '' : 'none'; }
         if (el.daQpHead) { el.daQpHead.textContent = srcTxt(t('Da Quip')); }
         setTogUI();
         if (el.srcSelSet) { el.srcSelSet.value = sp ? 'sp' : 'quip'; }
@@ -4566,7 +4631,19 @@
         el.qpWrapWrite = h('div', {}, [
             h('div', { class: 'qprow', style: 'margin-top:8px' }, [el.qpWLabel = h('span', { class: 'pnote', text: 'Scrittura sul Quip:' }), el.qpWMode, el.qpWNow]),
             el.qpWNote = h('div', { class: 'pnote', text: 'Scrive BIN (se cambia), mod e status (m). Serve il token. Non tocca le righe che nel Quip hanno gia\' uno status diverso da m, e non cambia un BIN modificato da altri.' }),
-            el.qpWLog]);
+            el.qpWLog,
+            el.spTestBox = h('div', { style: 'margin-top:10px;border-top:1px dashed #9aa5b5;padding-top:8px;display:none' }, [
+                h('div', { class: 'pnote', text: 'Test scrittura SharePoint: scrive "SRA test" in una cella VUOTA, rilegge il file per vedere se c\'e\' davvero, poi la svuota. Funziona anche con la scrittura spenta.' }),
+                h('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px' }, [
+                    h('span', { text: 'Foglio', style: 'font-size:12px' }),
+                    el.spTestSheet = h('input', { type: 'text', placeholder: 'es. EARLY', style: 'width:90px;flex:none', spellcheck: 'false' }),
+                    h('span', { text: 'cella', style: 'font-size:12px' }),
+                    el.spTestCell = h('input', { type: 'text', placeholder: 'es. Z1', style: 'width:60px;flex:none', spellcheck: 'false' }),
+                    el.spTestGo = h('button', { class: 'cp', text: 'Prova scrittura', onclick: function () { spTest(); } })]),
+                h('label', { style: 'display:block;font-size:12px;margin:4px 0' }, [
+                    el.spTestKeep = h('input', { type: 'checkbox' }), document.createTextNode(' Lascia il testo nella cella (per vederlo in Excel)')]),
+                el.spTestOut = h('div', { class: 'qtout' })])]);
+        el.spTestSheet.value = qpSheetName();
         el.qp = h('div', { id: 'qp' }, [
             h('button', { class: 'x', text: '\u00d7', onclick: function () { el.qp.classList.remove('open'); } }),
             el.qpTitle,
@@ -4601,19 +4678,19 @@
         el.qpBtn = h('button', { class: 'cp', text: 'Quip', title: 'Legge le righe dal documento FORCEPICKS e (se attivato) ci scrive i risultati', onclick: function () { el.prioPanel.classList.remove('open'); el.qp.classList.toggle('open'); if (el.qp.classList.contains('open') && qpDirty) { qpShowTable(); } } });
         spApplyUI();   // v2.4: il pulsante si chiama Quip o SharePoint secondo la sorgente
         el.wrOn = h('input', { type: 'checkbox', onchange: function () {
-            if (el.wrOn.checked) { if (!qpToken() && srcMode() !== 'sp') { el.wrOn.checked = false; showWizard('write'); return; } setWrite('on'); qpWLine('Scrittura sul Quip attivata.'); }
-            else { setWrite('off'); qpWLine('Scrittura sul Quip spenta.'); } } });
+            if (el.wrOn.checked) { if (!qpToken() && srcMode() !== 'sp') { el.wrOn.checked = false; showWizard('write'); return; } setWrite('on'); qpWLine(srcTxt('Scrittura sul Quip attivata.')); }
+            else { setWrite('off'); qpWLine(srcTxt('Scrittura sul Quip spenta.')); } } });
         el.wrOn.checked = (qwMode() === 'on');
         el.qpWMode.addEventListener('change', function () { el.wrOn.checked = (el.qpWMode.value === 'on'); });
-        el.wrBox.appendChild(h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Quip' }));
+        el.wrBox.appendChild(el.wrHead = h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Quip' }));
         // "Scrivi sul Quip" spostato nelle Impostazioni base, subito dopo "Mostra la scheda Pulizia SR"
-        var wrLabel = h('label', { style: 'display:block;font-size:12px;margin:3px 0' }, [el.wrOn, document.createTextNode(' ' + t('Scrivi sul Quip (bin, mod, status e descrizioni mancanti). Spento = solo lettura'))]);
+        var wrLabel = h('label', { style: 'display:block;font-size:12px;margin:3px 0' }, [el.wrOn, el.wrTxt = document.createTextNode(' ' + t('Scrivi sul Quip (bin, mod, status e descrizioni mancanti). Spento = solo lettura'))]);
         var pulLabel = el.puliziaCb && el.puliziaCb.parentNode;
         if (pulLabel && pulLabel.parentNode === el.prioPanel) { el.prioPanel.insertBefore(wrLabel, pulLabel.nextSibling); } else { el.prioPanel.appendChild(wrLabel); }
         el.azlOn = h('input', { type: 'checkbox', onchange: function () { try { GM_setValue('sra_az_login_on', el.azlOn.checked); } catch (e) { /* niente */ } } });
         el.azlOn.checked = azLoginOn();
         el.azlInfo = h('span', { style: 'font-size:12px;color:#667' });
-        el.wrBox.appendChild(h('label', { style: 'display:block;font-size:12px;margin:3px 0' }, [el.azlOn, document.createTextNode(' ' + t('Con Aztec scrivi il login nel Quip (lo chiede la prima volta nel turno)'))]));
+        el.wrBox.appendChild(h('label', { style: 'display:block;font-size:12px;margin:3px 0' }, [el.azlOn, el.azlTxt = document.createTextNode(' ' + t('Con Aztec scrivi il login nel Quip (lo chiede la prima volta nel turno)'))]));
         el.wrBox.appendChild(h('div', { style: 'display:flex;gap:8px;align-items:center;margin:2px 0 0 20px' }, [el.azlInfo,
             h('button', { class: 'clr', style: 'padding:2px 8px;font-size:11px', text: 'Cambia', onclick: function () { azLoginAsk(true); } })]));
         el.azlInfo2 = h('span', { style: 'font-size:12px;color:#667' });
@@ -4626,16 +4703,26 @@
         el.avUrl.addEventListener('change', function () { var v = el.avUrl.value.trim(); el.qpUrl.value = v; try { GM_setValue('sra_quip_url', v); } catch (e) { /* niente */ } });
         el.avTok.addEventListener('change', function () { var v = el.avTok.value.trim().replace(/^Bearer\s+/i, ''); try { GM_setValue('sra_quip_tok', v); } catch (e) { /* niente */ } el.qpDel.style.display = v ? '' : 'none'; });
         syncAdv();
-        el.advBody.insertBefore(h('div', {}, [
+        // v2.4: link del file SharePoint anche qui (stesso valore del pannello)
+        el.avSp = h('input', { type: 'text', placeholder: 'Link del file SharePoint (Excel)', spellcheck: 'false', autocomplete: 'off' });
+        el.avSp.value = spSavedUrl();
+        el.avSp.addEventListener('change', function () { spSetUrl(el.avSp.value); el.spUrl.value = spSavedUrl(); spApplyUI(); });
+        el.spUrl.addEventListener('change', function () { el.avSp.value = spSavedUrl(); });
+        el.avQuipBox = h('div', {}, [
             h('div', { class: 'pnote', text: 'Quip: link del documento' }), el.avUrl,
             h('div', { class: 'pnote', style: 'margin-top:6px', text: 'Token' }), h('div', { style: 'display:flex;gap:4px;align-items:center' }, [el.avTok, eyeBtn(el.avTok)]),
             h('div', { style: 'margin-top:8px;display:flex;gap:6px;flex-wrap:wrap' }, [
-                h('button', { class: 'cp', text: 'Cambia Quip / token', onclick: function () { showWizard('change'); } }),
-                el.qpBtn]),
-            h('div', { class: 'pnote', style: 'margin-top:6px', text: 'Il pannello Quip ha foglio, importazione, Simulazione / Attiva, Scrivi ora e il registro.' })
+                h('button', { class: 'cp', text: 'Cambia Quip / token', onclick: function () { showWizard('change'); } })])]);
+        el.avSpBox = h('div', {}, [h('div', { class: 'pnote', text: 'SharePoint: link del file Excel' }), el.avSp]);
+        el.avPanelNote = h('div', { class: 'pnote', style: 'margin-top:6px', text: 'Il pannello Quip ha foglio, importazione, Simulazione / Attiva, Scrivi ora e il registro.' });
+        el.advBody.insertBefore(h('div', {}, [
+            el.avQuipBox, el.avSpBox,
+            h('div', { style: 'margin-top:8px;display:flex;gap:6px;flex-wrap:wrap' }, [el.qpBtn]),
+            el.avPanelNote
         ]), el.advBody.firstChild);
         el.advBody.insertBefore(el.wrBox, el.advBody.firstChild);   // "Scrivi sul Quip" e "Con Aztec login" in cima ad Avanzate
         el.qpBtn.textContent = t('Pannello Quip');
+        spApplyUI();   // v2.4: testi di Impostazioni secondo la sorgente
         el.gear = h('button', { class: 'gear', text: 'Impostazioni', title: 'Impostazioni: cart e ordine dei piani', onclick: function () { syncAdv(); el.prioPanel.classList.toggle('open'); } });
         el.clear = h('button', { class: 'clr', text: 'Clear', title: 'Svuota tutta la tabella', onclick: function () {
             if (!rows.length || !confirm(t('Sei sicuro di voler svuotare tutto?'))) { return; }
