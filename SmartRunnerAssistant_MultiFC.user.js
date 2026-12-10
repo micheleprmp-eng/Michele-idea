@@ -674,7 +674,7 @@
                     }
                 }
                 await ensureFloors(unow.concat(cust).map(function (b) { return b.bin; }), 8000);
-                function byFloor(a, b) { return prioRank(floorCache[a.bin] === undefined ? 99 : floorCache[a.bin]) - prioRank(floorCache[b.bin] === undefined ? 99 : floorCache[b.bin]); }
+                function byFloor(a, b) { return (prioRank(floorCache[a.bin] === undefined ? 99 : floorCache[a.bin]) - prioRank(floorCache[b.bin] === undefined ? 99 : floorCache[b.bin])) || ((b.qty || 1) - (a.qty || 1)); }   // v2.4: stesso piano -> prima il bin con piu' pezzi (con quantita' 2 un bin da 2 invece di due bin da 1)
                 unow.sort(byFloor); cust.sort(byFloor);
                 // pezzi gia' prenotati da righe dello stesso articolo assegnate in un giro precedente e non ancora prelevate:
                 // vanno sottratti, cosi' una riga aggiunta dopo non riceve lo stesso bin se il pezzo e' uno solo.
@@ -805,7 +805,7 @@
                     return curFloor !== undefined && f !== undefined && prioRank(f) < prioRank(curFloor);
                 });
                 function rk(b) { var f = floorCache[b.bin.toUpperCase()]; return f === undefined ? 999 : prioRank(f); }
-                better.sort(function (a, b) { return rk(a) - rk(b); });
+                better.sort(function (a, b) { return (rk(a) - rk(b)) || ((b.qty || 1) - (a.qty || 1)); });   // stesso piano: prima il bin con piu' pezzi
                 if (!better.length) { r.invLpn = lpnOf(r.bin); if (binOwner[String(r.bin).toUpperCase()]) { r.preOwner = binOwner[String(r.bin).toUpperCase()]; } continue; }
                 // alloca per coprire TUTTA la quantita', senza riusare un bin oltre il disponibile
                 var need = Math.max(0, r.qty - r.done), pbins = [], pvia = '', local = [];
