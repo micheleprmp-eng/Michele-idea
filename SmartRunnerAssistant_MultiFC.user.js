@@ -611,12 +611,15 @@
                                 if (own !== 'UNOWNED' && own !== 'CUSTOMER_SHIPMENT') { return; }
                                 out.push({ bin: cont.toUpperCase(), owner: own === 'UNOWNED' ? 'unow' : 'cust', qty: qty, lpn: lpn });
                             });
-                            // bin unici, sommando le quantita' dello stesso container (tengo il primo owner visto) e raccogliendo gli LPN
+                            // bin unici PER OWNER, sommando le quantita' e raccogliendo gli LPN.
+                            // v2.4: prima un bin con pezzi sia UNOWNED sia CUSTOMER_SHIPMENT prendeva l'owner della prima riga
+                            // e sommava tutti i pezzi: i pezzi UNOWNED potevano finire come Customer Shipment (e viceversa).
                             var seen = {}, uniq = [];
                             out.forEach(function (b) {
-                                if (!seen[b.bin]) { seen[b.bin] = { bin: b.bin, owner: b.owner, qty: 0, lpns: [] }; uniq.push(seen[b.bin]); }
-                                seen[b.bin].qty += b.qty;
-                                if (b.lpn && seen[b.bin].lpns.indexOf(b.lpn) < 0) { seen[b.bin].lpns.push(b.lpn); }
+                                var key = b.bin + '|' + b.owner;
+                                if (!seen[key]) { seen[key] = { bin: b.bin, owner: b.owner, qty: 0, lpns: [] }; uniq.push(seen[key]); }
+                                seen[key].qty += b.qty;
+                                if (b.lpn && seen[key].lpns.indexOf(b.lpn) < 0) { seen[key].lpns.push(b.lpn); }
                             });
                             resolve({ ok: true, bins: uniq });
                         } catch (e) { resolve({ ok: false, err: e.message }); }
@@ -680,13 +683,13 @@
                     if (String(x.fnsku).toUpperCase() !== startCode) { return; }
                     if (group.indexOf(x) >= 0) { return; }                // la riga e' nel gruppo che sto allocando ora
                     if (x.done >= x.qty || (x.bins && x.bins.length)) { return; }   // gia' fatta o gia' send-run
-                    (x.preBins || []).forEach(function (pb) { reserved[pb.bin] = (reserved[pb.bin] || 0) + (pb.n || 1); });
+                    (x.preBins || []).forEach(function (pb) { var rk = pb.bin + '|' + (pb.owner || 'unow'); reserved[rk] = (reserved[rk] || 0) + (pb.n || 1); });
                 });
                 var anyInInv = (unow.length + cust.length) > 0;   // l'articolo e' in inventario (anche se tutto prenotato)
                 var onlyCust = (unow.length === 0 && cust.length > 0);   // solo Customer Shipment: nessun UNOWNED disponibile
                 var binLpn = {};   // bin -> LPN trovati in inventario
                 unow.concat(cust).forEach(function (b) { if (b.lpns && b.lpns.length) { binLpn[b.bin] = (binLpn[b.bin] || []).concat(b.lpns.filter(function (x) { return (binLpn[b.bin] || []).indexOf(x) < 0; })); } });
-                var pool = unow.concat(cust).map(function (b) { return { bin: b.bin, owner: b.owner, via: b.via, left: Math.max(0, b.qty - (reserved[b.bin] || 0)) }; });
+                var pool = unow.concat(cust).map(function (b) { return { bin: b.bin, owner: b.owner, via: b.via, left: Math.max(0, b.qty - (reserved[b.bin + '|' + b.owner] || 0)) }; });
 
                 // alloca ai membri del gruppo, senza mai riusare un bin oltre i pezzi che ha
                 for (var gi = 0; gi < group.length; gi++) {
@@ -697,7 +700,7 @@
                         if (pool[pk].left <= 0) { continue; }
                         var take = Math.min(pool[pk].left, need);
                         pool[pk].left -= take; need -= take;
-                        var ex = pbins.filter(function (x) { return x.bin === pool[pk].bin; })[0];
+                        var ex = pbins.filter(function (x) { return x.bin === pool[pk].bin && x.owner === pool[pk].owner; })[0];
                         if (ex) { ex.n += take; } else { pbins.push({ bin: pool[pk].bin, owner: pool[pk].owner, n: take }); }
                         if (pool[pk].via && !pvia) { pvia = pool[pk].via; }
                     }
@@ -768,7 +771,7 @@
                 function soakBins(bb) {
                     bb.forEach(function (b) {
                         var k = b.bin.toUpperCase();
-                        if (b.owner) { binOwner[k] = b.owner; }
+                        if (b.owner && binOwner[k] !== 'unow') { binOwner[k] = b.owner; }   // bin misto: vale UNOWNED
                         if (b.lpns && b.lpns.length) { binLpn[k] = (binLpn[k] || []).concat(b.lpns.filter(function (x) { return (binLpn[k] || []).indexOf(x) < 0; })); }
                     });
                 }
