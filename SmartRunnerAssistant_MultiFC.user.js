@@ -2363,9 +2363,9 @@
         if (!el.qpStat) { return; }
         if (ok) {
             qpFailN = 0; qpStale = false; qpLastOk = Date.now();
-            el.qpStat.className = 'qpstat qsok'; el.qpStat.textContent = t('Quip: ultima lettura ') + qpHM() + ' \u00b7 ' + qpSheetName();
+            el.qpStat.className = 'qpstat qsok'; el.qpStat.textContent = srcTxt(t('Quip: ultima lettura ')) + qpHM() + ' \u00b7 ' + qpSheetName();
         } else {
-            el.qpStat.className = 'qpstat qsbad'; el.qpStat.textContent = t('\u26A0 Quip: lettura non riuscita alle ') + qpHM() + (why ? ' (' + why + ')' : '') + t(' - apri Impostazioni > Apri Quip');
+            el.qpStat.className = 'qpstat qsbad'; el.qpStat.textContent = srcTxt(t('\u26A0 Quip: lettura non riuscita alle ')) + qpHM() + (why ? ' (' + why + ')' : '') + srcTxt(t(' - apri Impostazioni > Apri Quip'));
             if (qpFailN++ === 0) { addLog(t('Quip: lettura non riuscita') + (why ? ' (' + why + ')' : '')); playSound('err'); }
         }
     }
@@ -2906,6 +2906,8 @@
         if (el.spLinkRow) { el.spLinkRow.style.display = sp ? '' : 'none'; }
         if (el.qpTitle) { el.qpTitle.textContent = sp ? 'SharePoint' : 'Quip'; }
         if (el.qpBtn) { el.qpBtn.textContent = sp ? 'SharePoint' : 'Quip'; }
+        if (el.daQpHead) { el.daQpHead.textContent = srcTxt(t('Da Quip')); }
+        setTogUI();
         if (el.srcSelSet) { el.srcSelSet.value = sp ? 'sp' : 'quip'; }
         if (el.srcSel) { el.srcSel.value = sp ? 'sp' : 'quip'; }
         if (el.srcHint) { el.srcHint.textContent = sp
@@ -2962,10 +2964,14 @@
           .then(function () { qpBusy = false; el.qpGo.disabled = false; });
     }
     // ---- "Da Quip": interruttore (arancione = spento, verde = acceso)
+    // v2.4: nome della sorgente scelta, per i testi della Dashboard (Da Quip / Da SharePoint)
+    function srcName() { return srcMode() === 'sp' ? 'SharePoint' : 'Quip'; }
+    function srcTxt(s) { return srcMode() === 'sp' ? String(s).replace(/\bil Quip\b/g, 'SharePoint').replace(/\bQuip\b/g, 'SharePoint') : s; }
     function setTogUI() {
         if (!el.tabQ) { return; }
+        el.tabQ.textContent = srcTxt(t('Da Quip'));
         el.tabQ.className = 'tab qtog' + (qpOn ? ' qon' : '') + (view === 'quip' ? ' cur' : '');
-        el.tabQ.title = qpOn ? 'Acceso: legge e importa dal Quip. Per fare i send runner usa ALL SR o accendi Auto. Clicca per spegnere. (barra spaziatrice = aggiorna)' : 'Spento: clicca per leggere il Quip e importare (NON accende Auto da solo).';
+        el.tabQ.title = srcTxt(qpOn ? 'Acceso: legge e importa dal Quip. Per fare i send runner usa ALL SR o accendi Auto. Clicca per spegnere. (barra spaziatrice = aggiorna)' : 'Spento: clicca per leggere il Quip e importare (NON accende Auto da solo).');
     }
     function openQp(msg) {
         el.prioPanel.classList.remove('open'); el.qp.classList.add('open');
@@ -3557,13 +3563,13 @@
         qw.busy = false; save();
     }
     function qpTick() {
-        if (qpTurnChanged()) { el.qpTurn.textContent = t('\u26A0 \u00c8 passato il turno: clicca "Da Quip" per passare a ') + shiftNow() + t(' (ora legge ancora ') + qpActive + ')'; el.qpTurn.style.display = ''; }
+        if (qpTurnChanged()) { el.qpTurn.textContent = srcTxt(t('\u26A0 \u00c8 passato il turno: clicca "Da Quip" per passare a ')) + shiftNow() + t(' (ora legge ancora ') + qpActive + ')'; el.qpTurn.style.display = ''; }
         else { el.qpTurn.style.display = 'none'; }
         if (!el.qpAuto || !el.qpAuto.checked || qpBusy) { return; }
         var ev = Math.max(30, Number(el.qpEvery.value) || 180) * 1000;
         if (qpLastOk && !qpStale && Date.now() - qpLastOk > Math.max(180000, 3 * ev)) {
             qpStale = true;
-            el.qpStat.className = 'qpstat qsbad'; el.qpStat.textContent = t('\u26A0 Quip: nessuna lettura riuscita dalle ') + new Date(qpLastOk).toTimeString().slice(0, 5) + t(' - controlla il token e la pagina');
+            el.qpStat.className = 'qpstat qsbad'; el.qpStat.textContent = srcTxt(t('\u26A0 Quip: nessuna lettura riuscita dalle ')) + new Date(qpLastOk).toTimeString().slice(0, 5) + (srcMode() === 'sp' ? ' - controlla di essere loggato a SharePoint e il link del file' : t(' - controlla il token e la pagina'));
             addLog(t('Quip: nessuna lettura riuscita da piu\' di ') + Math.round((Date.now() - qpLastOk) / 60000) + ' minuti'); playSound('err');
         }
         if (Date.now() - qpLast < ev) { return; }
@@ -4515,7 +4521,7 @@
         el.qpAutoBase.appendChild(h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Sorgente dati (questo magazzino)' }));
         el.qpAutoBase.appendChild(h('label', { style: 'font-size:12px;display:flex;align-items:center;gap:6px;margin:2px 0' }, [document.createTextNode('Usa'), el.srcSelSet]));
         el.qpAutoBase.appendChild(el.srcHint);
-        el.qpAutoBase.appendChild(h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Da Quip' }));
+        el.qpAutoBase.appendChild(el.daQpHead = h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Da Quip' }));
         el.qpAutoBase.appendChild(h('label', { style: 'font-size:12px;display:flex;align-items:center;gap:4px;margin:2px 0' }, [el.qpAuto, document.createTextNode(t('Importa da solo ogni') + ' '), el.qpEvery, document.createTextNode(' s')]));
         el.qpWMode = h('select', { onchange: function () { try { GM_setValue('sra_quip_wmode', el.qpWMode.value); } catch (e) { /* niente */ } if (el.qpWMode.value !== 'off') { qwSoon(); } } }, [
             h('option', { value: 'off', text: 'Spenta' }), h('option', { value: 'sim', text: 'Simulazione (non scrive)' }), h('option', { value: 'on', text: 'Attiva (scrive sul file)' })]);
@@ -4656,6 +4662,7 @@
         // classi per distinguere i comandi delle due viste
         el.all.classList.add('qo'); el.auto.classList.add('qo'); el.copyWrap.classList.add('qo'); el.azWrap.classList.add('qo'); el.clear.classList.add('qo'); el.bin.classList.add('qo');
         el.tabQ = h('button', { class: 'tab qtog cur', text: 'Da Quip', onclick: qpTogClick });
+        setTogUI();   // v2.4: "Da Quip" o "Da SharePoint" secondo la sorgente scelta
         el.back = h('button', { class: 'tab back co', text: '\u2190 Indietro', title: 'Torna alla pagina principale', onclick: function () { setView('quip'); } });
         el.tabC = h('button', { class: 'tab pul', text: t('Pulizia SR'), title: 'Clicca di nuovo per tornare a Da Quip', onclick: function () { setView(view === 'clean' ? 'quip' : 'clean'); } });
         el.cRefresh = h('button', { class: 'cp co', text: 'Aggiorna lista', onclick: cleanRefresh });
