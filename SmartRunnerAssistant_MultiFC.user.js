@@ -984,7 +984,12 @@
         return new Promise(function (resolve) {
             function go() {
                 rsActive++;
-                task(function (v) { rsActive--; resolve(v); if (rsWait.length) { rsWait.shift()(); } });
+                var fin = false, wd;
+                function done(v) { if (fin) { return; } fin = true; clearTimeout(wd); rsActive--; resolve(v); if (rsWait.length) { rsWait.shift()(); } }
+                // v2.4: se una richiesta non risponde mai (ne' errore ne' timeout) libero comunque il posto dopo 25 s:
+                // prima 3 richieste bloccate fermavano la ricerca dei piani fino al ricaricamento della pagina
+                wd = setTimeout(function () { done(null); }, 25000);
+                try { task(done); } catch (e) { done(null); }
             }
             if (rsActive < 3) { go(); } else { rsWait.push(go); }
         });
@@ -1015,15 +1020,32 @@
                     try {
                         if (r.status === 200) {
                             var j = JSON.parse(r.responseText);
-                            var k = Object.keys(j).filter(function (x) { return x.toUpperCase().trim() === bin; })[0];
-                            if (!k) { floorNote(bin, t('RoboScout non conosce questo bin')); }
-                            else if (!j[k] || j[k].floor === undefined || j[k].floor === null || j[k].floor === '') { floorNote(bin, t('RoboScout non da\' il piano di questo bin')); }
-                            else { f = floorNum(j[k].floor); if (f === null) { floorNote(bin, tf('piano di RoboScout non riconosciuto: "{0}"', String(j[k].floor).slice(0, 40))); } }
+                            var ks = (j && typeof j === 'object') ? Object.keys(j) : [];
+                            var k = ks.filter(function (x) { return x.toUpperCase().trim() === bin; })[0];
+                            var raw = (k && j[k]) ? j[k].floor : null;
+                            if (raw !== undefined && raw !== null && raw !== '') { f = floorNum(raw); }
+                            // v2.4: i piani dei bin vicini che RoboScout manda insieme: li tengo (meno richieste dopo) e, se manca
+                            // il piano del bin cercato, uso quello dei vicini (stesso pod = stesso piano). Come fa gia' Bin Lookup.
+                            var vote = {}, bestN = 0, best = null;
+                            ks.forEach(function (x) {
+                                var e = j[x]; if (!e || typeof e !== 'object') { return; }
+                                var fx = (e.floor === undefined || e.floor === null || e.floor === '') ? null : floorNum(e.floor);
+                                if (fx === null) { return; }
+                                var kx = x.toUpperCase().trim(); if (kx !== bin && isBin(kx) && floorCache[kx] === undefined) { floorCache[kx] = fx; }
+                                vote[fx] = (vote[fx] || 0) + 1; if (vote[fx] > bestN) { bestN = vote[fx]; best = fx; }
+                            });
+                            if (f === null && best !== null) { f = best; }
+                            if (f === null) {
+                                if (!ks.length) { floorNote(bin, t('RoboScout non conosce questo bin')); }
+                                else if (raw !== undefined && raw !== null && raw !== '') { floorNote(bin, tf('piano di RoboScout non riconosciuto: "{0}"', String(raw).slice(0, 40))); }
+                                else { floorNote(bin, t('RoboScout non da\' il piano di questo bin')); }
+                            }
                         } else { floorNote(bin, tf('RoboScout ha risposto con errore {0}', r.status) + (r.status === 401 || r.status === 403 ? ' ' + t('(fai login su RoboScout in un\'altra scheda)') : '')); }
                     } catch (e) { f = null; floorNote(bin, t('risposta di RoboScout non leggibile (forse serve il login)')); }
                     done(f);
                 },
                 onerror: function () { floorNote(bin, t('RoboScout non raggiungibile (rete)')); done(null); },
+                onabort: function () { done(null); },
                 ontimeout: function () { floorNote(bin, t('RoboScout non risponde (timeout)')); done(null); }
             });
         }).then(function (f) {
