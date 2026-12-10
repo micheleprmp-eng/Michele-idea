@@ -830,6 +830,12 @@
                 r.optimized = true;   // bin cambiato da Ottimizza bin: la scrittura sul Quip lo riporta al posto di quello di PS
                 var nf = floorCache[pbins[0].bin.toUpperCase()];
                 if (nf !== undefined) { r.mod = pianoFromFloor(nf, 'A'); r.modFound = true; }
+                else {
+                    // v2.4: piano del nuovo bin non ancora noto: tolgo il mod del bin di PS (sarebbe sbagliato) e lo cerco.
+                    // Finche' manca il mod il bin non si scrive nel Quip / SharePoint.
+                    r.mod = ''; r.modFound = false;
+                    (function (rr, bb) { lookupFloor(bb).then(function (f) { if (f !== null && rr.bin === bb) { rr.mod = pianoFromFloor(f, 'A'); rr.modFound = true; save(); renderTable(); } }); })(r, r.bin);
+                }
                 addLog('Ottimizza bin: ' + (r.title || r.fnsku) + ' su ' + pbins.map(function (b) { return b.bin; }).join(', ') + (wasCust ? t(' (al posto di un Customer Shipment)') : ' (piano migliore)') + (pvia ? ' [via ' + pvia + ']' : ''));
                 moved++;
             }
