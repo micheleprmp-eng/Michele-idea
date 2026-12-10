@@ -2905,6 +2905,12 @@
         if (el.qpLinkRow) { el.qpLinkRow.style.display = sp ? 'none' : ''; }
         if (el.spLinkRow) { el.spLinkRow.style.display = sp ? '' : 'none'; }
         if (el.qpTitle) { el.qpTitle.textContent = sp ? 'SharePoint' : 'Quip'; }
+        if (el.qpBtn) { el.qpBtn.textContent = sp ? 'SharePoint' : 'Quip'; }
+        if (el.srcSelSet) { el.srcSelSet.value = sp ? 'sp' : 'quip'; }
+        if (el.srcSel) { el.srcSel.value = sp ? 'sp' : 'quip'; }
+        if (el.srcHint) { el.srcHint.textContent = sp
+            ? (spSavedUrl() ? 'Legge e scrive il file Excel su SharePoint.' : 'Manca il link del file Excel: aprilo dal pulsante SharePoint e incollalo.')
+            : 'Legge e scrive il documento Quip.'; }
         if (el.qpWLabel) { el.qpWLabel.textContent = sp ? 'Scrittura su SharePoint:' : 'Scrittura sul Quip:'; }
         if (el.qpWNote) { el.qpWNote.textContent = sp
             ? 'Scrive BIN (se cambia), mod e status nel file Excel con il tuo login del browser (devi avere il permesso di modifica). Cambia solo quelle celle: colori e formule restano. Non funziona se il file e\' aperto in Excel sul PC di qualcuno (nel browser va bene).'
@@ -4476,14 +4482,25 @@
         el.qpSheet.value = (qpSavedSheet === 'AUTO' || QP_SHEETS.indexOf(qpSavedSheet) >= 0) ? qpSavedSheet : 'AUTO';
         el.qpGo = h('button', { class: 'cp', text: 'Leggi', onclick: function () { qpRead(); } });
         // --- Sorgente dati: Quip oppure SharePoint (per magazzino) ---
-        el.srcSel = h('select', { style: 'width:auto;flex:none', onchange: function () {
-            spSetSrc(el.srcSel.value); spApplyUI();
-            qpStatus('blem', el.srcSel.value === 'sp' ? 'Sorgente: SharePoint. Incolla il link del file Excel e premi Leggi.' : 'Sorgente: Quip.');
-        } }, [h('option', { value: 'quip', text: 'Quip' }), h('option', { value: 'sp', text: 'SharePoint' })]);
+        // v2.4: la sorgente (Quip o SharePoint) si sceglie sia nel pannello Quip sia in Impostazioni: i due menu restano uguali
+        function srcChange(v) {
+            spSetSrc(v); el.srcSel.value = srcMode(); if (el.srcSelSet) { el.srcSelSet.value = srcMode(); }
+            spApplyUI();
+            qpStatus('blem', srcMode() === 'sp' ? 'Sorgente: SharePoint. Incolla il link del file Excel e premi Leggi.' : 'Sorgente: Quip.');
+            if (el.srcHint) { el.srcHint.textContent = srcMode() === 'sp'
+                ? (spSavedUrl() ? 'Legge e scrive il file Excel su SharePoint.' : 'Manca il link del file Excel: aprilo dal pulsante SharePoint e incollalo.')
+                : 'Legge e scrive il documento Quip.'; }
+        }
+        el.srcSel = h('select', { style: 'width:auto;flex:none', onchange: function () { srcChange(el.srcSel.value); } },
+            [h('option', { value: 'quip', text: 'Quip' }), h('option', { value: 'sp', text: 'SharePoint' })]);
         el.srcSel.value = srcMode();
+        el.srcSelSet = h('select', { style: 'width:auto;flex:none', onchange: function () { srcChange(el.srcSelSet.value); } },
+            [h('option', { value: 'quip', text: 'Quip' }), h('option', { value: 'sp', text: 'SharePoint' })]);
+        el.srcSelSet.value = srcMode();
+        el.srcHint = h('div', { class: 'pnote', style: 'color:#889;margin:2px 0 0 0', text: '' });
         el.spUrl = h('input', { type: 'text', placeholder: 'Link del file SharePoint (Excel)', spellcheck: 'false', autocomplete: 'off' });
         el.spUrl.value = spSavedUrl();
-        el.spUrl.addEventListener('change', function () { spSetUrl(el.spUrl.value); });
+        el.spUrl.addEventListener('change', function () { spSetUrl(el.spUrl.value); spApplyUI(); });
         el.spUrl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { spSetUrl(el.spUrl.value); qpRead(); } });
         el.spGo = h('button', { class: 'cp', text: 'Leggi', onclick: function () { spSetUrl(el.spUrl.value); qpRead(); } });
         var svA = ''; try { svA = GM_getValue('sra_quip_auto', false) === true; } catch (e) { /* niente */ }
@@ -4495,6 +4512,9 @@
         el.qpAuto.checked = qaDef;   // "Importa da solo" attivo di default
         el.qpEvery = h('input', { type: 'number', min: '30', max: '600', style: 'width:64px', onchange: function () { try { GM_setValue('sra_quip_every', Math.max(30, Number(el.qpEvery.value) || 60)); } catch (e) { /* niente */ } } });
         el.qpEvery.value = String(svE);
+        el.qpAutoBase.appendChild(h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Sorgente dati (questo magazzino)' }));
+        el.qpAutoBase.appendChild(h('label', { style: 'font-size:12px;display:flex;align-items:center;gap:6px;margin:2px 0' }, [document.createTextNode('Usa'), el.srcSelSet]));
+        el.qpAutoBase.appendChild(el.srcHint);
         el.qpAutoBase.appendChild(h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Da Quip' }));
         el.qpAutoBase.appendChild(h('label', { style: 'font-size:12px;display:flex;align-items:center;gap:4px;margin:2px 0' }, [el.qpAuto, document.createTextNode(t('Importa da solo ogni') + ' '), el.qpEvery, document.createTextNode(' s')]));
         el.qpWMode = h('select', { onchange: function () { try { GM_setValue('sra_quip_wmode', el.qpWMode.value); } catch (e) { /* niente */ } if (el.qpWMode.value !== 'off') { qwSoon(); } } }, [
@@ -4573,6 +4593,7 @@
             h('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px' }, [h('button', { class: 'clr', text: 'Annulla', onclick: closeWizard }), el.wzGo])])]);
         [el.wzUrl, el.wzTok].forEach(function (i) { i.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { wzGo(); } }); });
         el.qpBtn = h('button', { class: 'cp', text: 'Quip', title: 'Legge le righe dal documento FORCEPICKS e (se attivato) ci scrive i risultati', onclick: function () { el.prioPanel.classList.remove('open'); el.qp.classList.toggle('open'); if (el.qp.classList.contains('open') && qpDirty) { qpShowTable(); } } });
+        spApplyUI();   // v2.4: il pulsante si chiama Quip o SharePoint secondo la sorgente
         el.wrOn = h('input', { type: 'checkbox', onchange: function () {
             if (el.wrOn.checked) { if (!qpToken() && srcMode() !== 'sp') { el.wrOn.checked = false; showWizard('write'); return; } setWrite('on'); qpWLine('Scrittura sul Quip attivata.'); }
             else { setWrite('off'); qpWLine('Scrittura sul Quip spenta.'); } } });
