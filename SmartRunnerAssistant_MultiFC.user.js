@@ -958,6 +958,13 @@
     }
     // Sceglie il bin: la gerarchia dei piani vince sempre; dentro il piano preferisce, per piu' articoli,
     // il bin gia' usato dalla riga e quello con piu' articoli; poi il bin incollato.
+    // v2.4: posizione del bin nei bin trovati in inventario per la riga (preBins: sanno quanti pezzi ha davvero ogni bin).
+    // Un bin che da solo copre tutti i pezzi rimasti viene per primo; 99 = bin non previsto.
+    function planRank(row, bin, remaining) {
+        var pb = row.preBins || [], i;
+        for (i = 0; i < pb.length; i++) { if (String(pb[i].bin).toUpperCase() === bin) { return (pb[i].n || 1) >= remaining ? i : 50 + i; } }
+        return 99;
+    }
     function chooseBin(opts, row, countByBin, remaining) {
         var mine = (row.bin || '').toUpperCase();
         if (row.forced) {
@@ -970,6 +977,8 @@
             if (ra !== rb) { return ra - rb; }
             if (remaining > 1) {
                 if ((a.o.bin === last) !== (b.o.bin === last)) { return a.o.bin === last ? -1 : 1; }
+                var pa = planRank(row, a.o.bin, remaining), pb2 = planRank(row, b.o.bin, remaining);
+                if (pa !== pb2) { return pa - pb2; }   // pezzi veri dall'inventario (FC Research)
                 var ca = countByBin[a.o.bin] || 0, cb = countByBin[b.o.bin] || 0;
                 if (ca !== cb) { return cb - ca; }
             }
@@ -1138,6 +1147,8 @@
             var la = a.x.location.toUpperCase(), lb = b.x.location.toUpperCase();
             if (remaining > 1) {
                 if ((la === last) !== (lb === last)) { return la === last ? -1 : 1; }
+                var pa = planRank(row, la, remaining), pb2 = planRank(row, lb, remaining);
+                if (pa !== pb2) { return pa - pb2; }
                 var ca = counts[normTitle(a.x.title) + '\u0001' + la], cb = counts[normTitle(b.x.title) + '\u0001' + lb];
                 if (ca !== cb) { return cb - ca; }
             }
