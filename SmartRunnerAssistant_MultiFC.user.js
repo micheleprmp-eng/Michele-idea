@@ -475,7 +475,7 @@
                         try {
                             var doc = new DOMParser().parseFromString(r.responseText || '', 'text/html');
                             var ths = Array.prototype.slice.call(doc.querySelectorAll('table th'));
-                            var th = ths.filter(function (x) { return /^(titolo|title)$/i.test(String(x.textContent || '').replace(/\s+/g, ' ').trim()); })[0];
+                            var th = ths.filter(function (x) { return /^(titolo|title|titel|titre|t[ií]tulo|tytu[lł]|n[aá]zev|n[aá]zov|teitl)$/i.test(String(x.textContent || '').replace(/\s+/g, ' ').trim()); })[0];
                             var td = th ? (th.nextElementSibling || (th.parentNode && th.parentNode.querySelector('td'))) : null;
                             var t = td ? String(td.textContent || '').replace(/\s+/g, ' ').trim() : '';
                             resolve({ ok: true, title: t });
@@ -575,11 +575,30 @@
                             var table = doc.querySelector('table#table-inventory');
                             if (!table) { resolve({ ok: true, bins: [] }); return; }
                             var hs = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return invClean(th.textContent); });
-                            function col(re, fb) { var i = hs.findIndex(function (h) { return re.test(h); }); return i >= 0 ? i : fb; }
-                            var iC = col(/^(container|contenitore)/i, 0), iQ = col(/^(quantit|qty|quantity|units?)/i, 5), iD = col(/^dispos/i, 6), iO = col(/^(owner|propriet|cliente)/i, 7);
-                            var iL = col(/^(lpn|licen|targa)/i, 4);
                             var trs = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
                             if (!trs.length) { trs = Array.prototype.slice.call(table.querySelectorAll('tr')).filter(function (tr) { return tr.querySelector('td'); }); }
+                            // v2.4: FC Research mostra le intestazioni nella lingua dell'utente. Prima cerco il nome della colonna in
+                            // tutte le lingue dei magazzini europei; se non lo trovo, riconosco la colonna dai valori
+                            // (P-... = container, SELLABLE = disposition, UNOWNED / CUSTOMER_SHIPMENT = owner), che non cambiano con la lingua.
+                            var cells = trs.map(function (tr) { return Array.prototype.map.call(tr.querySelectorAll('td'), function (td) { return invClean(td.textContent); }); });
+                            function byVal(re) {
+                                var best = -1, bn = 0, k, n;
+                                for (k = 0; k < hs.length || (cells[0] && k < cells[0].length); k++) {
+                                    n = cells.filter(function (c) { return re.test(String(c[k] || '')); }).length;
+                                    if (n > bn) { bn = n; best = k; }
+                                }
+                                return best;
+                            }
+                            function col(re, vre, fb) {
+                                var i = hs.findIndex(function (h) { return re.test(h); }); if (i >= 0) { return i; }
+                                if (vre) { i = byVal(vre); if (i >= 0) { return i; } }
+                                return fb;
+                            }
+                            var iC = col(/^(container|contenitore|conteneur|contenedor|beh[aä]lter|kontener|kontejner|kontajner|houder|beh[aå]llare)/i, /^P-/i, 0);
+                            var iQ = col(/^(quantit|qty|units?|menge|anzahl|cantidad|ilo[sś][cć]|mno[zž]stv|aantal|antal|st[uü]ck)/i, null, 5);
+                            var iD = col(/^(dispos|dyspozy|zustand|estado|stav)/i, /^(SELLABLE|UNSELLABLE|DAMAGED|CUSTOMER_DAMAGED|DEFECTIVE|EXPIRED)$/i, 6);
+                            var iO = col(/^(owner|propriet|cliente|eigent[uü]mer|besitzer|propietario|w[lł]a[sś]ciciel|vlastn[ií]k|eigenaar|[aä]gare)/i, /^(UNOWNED|CUSTOMER_SHIPMENT)$/i, 7);
+                            var iL = col(/^(lpn|licen|targa|kennzeichen|plaque|matr[ií]cula)/i, null, 4);
                             var out = [];
                             trs.forEach(function (tr) {
                                 var c = Array.prototype.map.call(tr.querySelectorAll('td'), function (td) { return invClean(td.textContent); });
