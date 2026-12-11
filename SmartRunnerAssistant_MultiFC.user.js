@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Smart Runner Assistant Multi-FC
 // @namespace    sra.multifc
-// @version      2.4
+// @version      2.5
 // @author       pregnm
 // @description  POPS Send Runner assistant multi-magazzino (standalone, nessun loader)
 // @match        https://rodeo-dub.amazon.com/null/sra*
@@ -26,7 +26,7 @@
 
 (function () {
     'use strict';
-    var SR_VERSION = '2.4';
+    var SR_VERSION = '2.5';
     // logo SRA (squaletto, PNG 92x64 dentro lo script)
     var SRA_LOGO = 'data:image/png;base64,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';   // tenere uguale al numero nella prima riga
 
@@ -2515,6 +2515,14 @@
         var n = cells.filter(qpCellBg).length;
         return n >= 3 && n >= cells.length / 2;
     }
+    // status "m" (o "mx" con tutti i pezzi fatti, es. mx2 con quantita' 2): send runner gia' fatto
+    function qpDoneSt(stv, qty) {
+        var v = String(stv || '').trim(), m = /^mx(\d*)$/i.exec(v);
+        if (/^m$/i.test(v)) { return true; }
+        if (!m) { return false; }
+        var q = parseInt(qty, 10); q = q > 0 ? q : 1;
+        return !m[1] || Number(m[1]) >= q;
+    }
     function qpRows(tb) {
         var hd = qpHeader(tb.rows);
         if (!hd) { return { err: t('Non trovo la riga dei titoli (CPT, chute, FNSku...) in questa scheda.') }; }
@@ -2540,6 +2548,7 @@
                 o.sepTxt = r.slice(1).map(function (c) { return c.t; }).filter(Boolean)[0] || o.cpt || '';   // la prima colonna e' il numero di riga   // testo della riga che divide i CPT
             }
             else if (!o.fnsku && !o.title) { o.skip = 'senza FNSku'; }
+            else if (qpDoneSt(o.status, o.qty)) { o.qdone = true; st.done++; }   // con la m (send runner gia' fatto): entra nella tabella come gia' fatta
             else if (String(o.status || '').trim() && !/^p$/i.test(String(o.status).trim())) { o.skip = 'gia\' con status'; }   // con la p resta da fare: il send runner puo' ancora uscire
             if (o.skip) { st.skip[o.skip] = (st.skip[o.skip] || 0) + 1; } else { st.todo++; }
             list.push(o);
@@ -3421,6 +3430,9 @@
                 if (ex.q.sepId !== q.sepId || ex.q.sepTxt !== q.sepTxt || ex.q.prevRid !== q.prevRid || JSON.stringify(ex.q.pre || []) !== JSON.stringify(q.pre)) {
                     ex.q.sepId = q.sepId; ex.q.sepTxt = q.sepTxt; ex.q.pre = q.pre; ex.q.prevRid = q.prevRid; n.sepChg = true;
                 }
+                if (o.qdone && ex.done < ex.qty && !ex.bins.length && ex.state !== 'work') {   // nel Quip ora ha la m: la segno fatta
+                    qpMarkDone(ex, o); n.upd++; return;
+                }
                 if (!ex.done && !ex.bins.length && ex.state !== 'work') {
                     var ch = false;
                     ['cpt', 'chute', 'fnsku', 'title', 'qtn', 'ora', 'note', 'bin', 'mod'].forEach(function (k) {
@@ -3444,6 +3456,7 @@
             }
             var r = Object.assign({}, base, { qty: qy > 0 ? qy : 1, id: nextId++, done: 0, bins: [], pianos: [], status: '', forced: false, modFound: false, lpns: [],
                 state: 'wait', err: '', blocked: false, claims: [], cands: [], ambiguous: false, q: q });
+            if (o.qdone) { qpMarkDone(r, o); }
             var kk = ordMap[o.rid], bi = -1, bo = -1, ai = -1, ao = Infinity;   // vicine nel Quip: la riga nuova va tra loro
             rows.forEach(function (x, i) {
                 if (!x.q || x.q.sheet !== sheet || x.q.thread !== thread) { return; }
@@ -3459,6 +3472,15 @@
             if (n.added && !running) { quipRefresh(); }
         }
         return n;
+    }
+    // riga con la m nel Quip: fatta, con bin e mod presi dal Quip; niente da riscrivere nel Quip
+    function qpMarkDone(r, o) {
+        var bl = String(o.bin || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+        var ml = String(o.mod || '').split(/\n+/).map(function (x) { return normMod(x.trim()); }).filter(Boolean);
+        r.done = r.qty; r.status = String(o.status || '').trim(); r.state = 'done'; r.err = ''; r.claims = []; r.cands = [];
+        r.bins = bl; r.pianos = bl.map(function (b, i) { return ml.length === bl.length ? ml[i] : (ml[0] || ''); });
+        r.fromQuipDone = true;
+        r.qw = qwTarget(r) || {};
     }
     // v2.77: descrizione corta come quelle del PS nel Quip: 15 caratteri e "…"
     function qwShortTitle(x) {
