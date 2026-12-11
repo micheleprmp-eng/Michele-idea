@@ -773,27 +773,28 @@
         var fixed = [], need = {};
         open.forEach(function (r) {
             var c = String(r.fnsku).toUpperCase(), f0 = r.bin ? fl(r.bin) : null;
-            if (r.forced || !inv[c].unow.length) { if (f0 !== null && fixed.indexOf(f0) < 0) { fixed.push(f0); } return; }
+            if (r.forced || !inv[c].unow.length) { if (f0 !== null && f0 !== 1 && fixed.indexOf(f0) < 0) { fixed.push(f0); } return; }
             need[c] = (need[c] || 0) + Math.max(0, r.qty - r.done);
         });
         function covers(S) {
             return Object.keys(need).every(function (c) {
                 var tot = 0, inS = 0;
-                inv[c].unow.forEach(function (b) { var f = fl(b.bin); tot += b.qty; if (f !== null && S.indexOf(f) >= 0) { inS += b.qty; } });
+                inv[c].unow.forEach(function (b) { var f = fl(b.bin); tot += b.qty; if (f !== null && (f === 1 || S.indexOf(f) >= 0)) { inS += b.qty; } });
                 return inS >= Math.min(need[c], tot);   // se l'UNOWNED non basta comunque, basta coprire quello che c'e'
             });
         }
-        var F = prio.slice(), best = null;
+        var F = prio.filter(function (f) { return f !== 1; }), best = null;   // Palletland non conta tra i 2 piani: resta sempre ammessa
         for (var m = 1; m < (1 << F.length); m++) {
             var S = F.filter(function (f, k) { return m & (1 << k); });
             if (!fixed.every(function (f) { return S.indexOf(f) >= 0; }) || !covers(S)) { continue; }
             var key = S.map(prioRank).sort(function (a, b) { return a - b; });
             if (!best || S.length < best.S.length || (S.length === best.S.length && key.join(',') < best.key.join(','))) { best = { S: S, key: key }; }
         }
+        if (best && !best.S.length) { best = null; }
         if (!best) { setMsg('idle', 'Ottimizza bin', 'Niente da ottimizzare'); return; }
         planFloors = best.S.slice().sort(function (a, b) { return prioRank(a) - prioRank(b); });
         planKey = shiftKey(); savePlan();
-        var names = planFloors.map(function (f) { return pianoFromFloor(f, 'A'); }).join(' + ');
+        var names = planFloors.map(function (f) { return pianoFromFloor(f, 'A'); }).join(' + ') + (prio.indexOf(1) >= 0 ? ' (+ Palletland)' : '');
         addLog(tf('Piani scelti: {0}', names) + (planFloors.length > 2 ? ' ' + t('(non bastano 2 piani per tutte le righe)') : ''));
         // sposto i bin delle righe che si possono spostare (non send runner di SRA, non bin di default, senza login)
         var reserved = {}, moved = 0;
@@ -804,12 +805,12 @@
         movable.forEach(function (r) {
             var c = String(r.fnsku).toUpperCase(), cur = String(r.bin).toUpperCase(), n = Math.max(0, r.qty - r.done);
             var b = inv[c].unow.filter(function (x) { return x.bin === cur; })[0], f = fl(cur);
-            if (b && f !== null && planFloors.indexOf(f) >= 0 && left(b) >= n) { reserved[cur] = (reserved[cur] || 0) + n; return; }
+            if (b && f !== null && (f === 1 || planFloors.indexOf(f) >= 0) && left(b) >= n) { reserved[cur] = (reserved[cur] || 0) + n; return; }
             todo.push(r);
         });
         todo.forEach(function (r) {
             var c = String(r.fnsku).toUpperCase(), n = Math.max(0, r.qty - r.done), pbins = [], pvia = '';
-            var pool = inv[c].unow.filter(function (b) { var f = fl(b.bin); return f !== null && planFloors.indexOf(f) >= 0; })
+            var pool = inv[c].unow.filter(function (b) { var f = fl(b.bin); return f !== null && (f === 1 || planFloors.indexOf(f) >= 0); })
                 .sort(function (a, b) { return (prioRank(fl(a.bin)) - prioRank(fl(b.bin))) || (b.qty - a.qty); });
             var take0 = [];
             for (var k = 0; k < pool.length && n > 0; k++) {
@@ -1047,7 +1048,7 @@
     function has3Floors() { return prio.filter(function (f) { return f >= 2; }).length >= 3; }   // solo per magazzini con 3 piani (+ Palletland)
     function max2On() { if (!has3Floors()) { return false; } try { return GM_getValue('sra_max2_' + String(SITE_KEY || ''), false) === true; } catch (e) { return false; } }
     function planActive() { return max2On() && planFloors.length > 0 && planKey === shiftKey(); }
-    function floorRank(f) { var r = prioRank(f); return (planActive() && planFloors.indexOf(f) < 0) ? 100 + r : r; }
+    function floorRank(f) { var r = prioRank(f); return (planActive() && f !== 1 && planFloors.indexOf(f) < 0) ? 100 + r : r; }   // Palletland (1) sempre ammessa
     function loadPlan() {
         try { var o = JSON.parse(GM_getValue('sra_plan_' + String(SITE_KEY || ''), 'null')); if (o && Array.isArray(o.f)) { planFloors = o.f; planKey = String(o.k || ''); } } catch (e) { /* niente */ }
     }
