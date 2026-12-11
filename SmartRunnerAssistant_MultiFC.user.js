@@ -1044,7 +1044,8 @@
     // v2.4: "Usa al massimo 2 piani" (Impostazioni, per magazzino). Ottimizza bin sceglie i piani (planFloors) e
     // da li' in poi ricerca bin e send runner preferiscono quei piani; gli altri restano solo come ultima scelta.
     var planFloors = [], planKey = '';
-    function max2On() { try { return GM_getValue('sra_max2_' + String(SITE_KEY || ''), false) === true; } catch (e) { return false; } }
+    function has3Floors() { return prio.filter(function (f) { return f >= 2; }).length >= 3; }   // solo per magazzini con 3 piani (+ Palletland)
+    function max2On() { if (!has3Floors()) { return false; } try { return GM_getValue('sra_max2_' + String(SITE_KEY || ''), false) === true; } catch (e) { return false; } }
     function planActive() { return max2On() && planFloors.length > 0 && planKey === shiftKey(); }
     function floorRank(f) { var r = prioRank(f); return (planActive() && planFloors.indexOf(f) < 0) ? 100 + r : r; }
     function loadPlan() {
@@ -4710,13 +4711,13 @@
             h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Ordine dei piani: trascina (vale dal prossimo send runner)' }),
             el.prioList,
             h('button', { class: 'clr', text: 'Ripristina', onclick: function () { prio = DEFAULT_PRIO.slice(); savePrio(); renderPrio(); } }),
-            h('label', { style: 'display:block;font-size:12px;margin:8px 0 2px' }, [
+            el.max2Box = h('div', {}, [h('label', { style: 'display:block;font-size:12px;margin:8px 0 2px' }, [
                 el.max2Cb = h('input', { type: 'checkbox', onchange: function () {
                     try { GM_setValue('sra_max2_' + String(SITE_KEY || ''), el.max2Cb.checked); } catch (e) { /* niente */ }
                     if (!el.max2Cb.checked) { planFloors = []; planKey = ''; savePlan(); }
                     renderTable();
                 } }), document.createTextNode(' ' + t('Usa al massimo 2 piani'))]),
-            h('div', { class: 'pnote', style: 'margin:0 0 8px 20px;color:#889', text: 'Con Ottimizza bin sceglie i 2 piani che bastano per tutte le righe, seguendo l\'ordine sopra; poi ricerca bin e send runner restano su quei piani. Solo per questo magazzino.' }),
+            h('div', { class: 'pnote', style: 'margin:0 0 8px 20px;color:#889', text: 'Con Ottimizza bin sceglie i 2 piani che bastano per tutte le righe, seguendo l\'ordine sopra; poi ricerca bin e send runner restano su quei piani. Solo per questo magazzino.' })]),
             h('div', { class: 'pnote', style: 'margin-top:10px', text: 'Suoni' }),
             h('label', { style: 'display:block;font-size:12px;margin:3px 0' }, [el.sndOn, document.createTextNode(' ' + t('Suoni attivi'))]),
             h('div', { style: 'font-size:12px;margin:3px 0' }, [document.createTextNode(t('Volume') + ' '), el.sndVol]),
@@ -5052,7 +5053,7 @@
             el.paste.value = '';
         });
 
-        loadPlan(); if (el.max2Cb) { el.max2Cb.checked = max2On(); }
+        loadPlan(); if (el.max2Cb) { el.max2Cb.checked = max2On(); el.max2Box.style.display = has3Floors() ? '' : 'none'; }   // solo con 3 piani
         renderPrio(); fillMods(); computeClaims(); renderTable(); renderClean(); setUI();
         setTimeout(quipRefresh, 400);
         setInterval(qpTick, 5000);
