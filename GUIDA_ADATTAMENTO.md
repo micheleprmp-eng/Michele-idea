@@ -4,6 +4,8 @@ Questa guida serve quando lo script non funziona bene in un magazzino diverso da
 Prima vengono le cose che si sistemano **dalle Impostazioni, senza toccare il codice**. Poi c'è una tabella
 **problema → causa → soluzione**. Alla fine ci sono le **modifiche al codice**, per chi sa aprire lo script in Tampermonkey.
 
+Per capire **con quali servizi parla lo script** (POPS, FC Research, RoboScout…) e come provarli a mano, vedi [GUIDA_LOGICA.md](GUIDA_LOGICA.md).
+
 > Versione dello script a cui si riferisce la guida: **2.4**.
 > Nel codice i punti da cambiare si trovano con **Ctrl+F**, cercando il testo indicato.
 
