@@ -1,10 +1,10 @@
-// Smart Runner Assistant (MXP6) v4.22 - script ospitato su Drive (cartella SmartRunnerAssistant). Pagina: https://rodeo-dub.amazon.com/null/sra
+// Smart Runner Assistant (MXP6) v4.23 - script ospitato su Drive (cartella SmartRunnerAssistant). Pagina: https://rodeo-dub.amazon.com/null/sra
 // Autore: pregnm
 // Va caricato dal loader SmartRunnerAssistant_loader.js (i @grant e @connect stanno nel loader).
 
 (function () {
     'use strict';
-    var SR_VERSION = '4.22';
+    var SR_VERSION = '4.23';
     var SRA_CAMEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAABICAYAAABWWr1vAAAfjElEQVR42s17eZBcV33u9zt37X2ffZE00mgf2ZJXeZmRLbzICxiYgYSACXmxHVM2IQ8Sh5D0NAlgeCkI4UGBs5gl5sG0HWwTr7LRjDdZlmRJlkbLjGZfuqd7Znpf7nreHzMyFhhjUxblW9XVfeueuvd+5/x+3285XxP+wAfnICYw/jfXrbyu66KOuxtrg5fPZ8rVkWTl/8mS+wsj7rZKbyzGCeC/7zPEPySgvm4IRLC/f3PkYta45vG1K1po956X8Vqi5GkKe+7WrZQv9rP/+iSiUYZY7PcGxf6QoOLLizWlez57/VXbiaqGXskWwWDx8amkpVcKt35259rNsViMR6O//7v9wUBxgOJxWPzhT3mKmnH1ib378fMHn5JMw8LGoEiiSFwrl+F1KR8BwNHf+d4HFe/uZgDws58809Ec8obDNbV8fWMD3XnTdkTsEiI+J8uXdc457340epvz+MAA5wC9p0ENpuIEAFUom6rZNMYmZ6zRmTmMnh7EocksimWdeb1uezFXbD9ydP+34oB1+7Zt4nvepwDA5RTXaKUi8mYJ56+L4NEDk8gVqnDl5yDIslC0JHNivvC/7rqu41P3HXzV6OvuFt67oAZgE2OQmX25aZr4wVMHaXeqgtY6FXdeGka9YqJcLGJlxCG4nU5LsLTv/dVlrst74nHrnZIG4Q9C5d1CTzxuPfGZ8+5+ZTD5rYThtbZedJmw8+JGrEgN4NTRGaQbLkbV14zRwYMYGx6yw+svZ0JwxcwvDx1t/8UvflEBEd5u7PrDxKnubtCDD0LccLNx843b4OIluMINcDetQWrkPKBhDk0tHShmc1DrN2LN1Ywp4dVmsK61cfs1yX8gonv6+voE9PRY75mV4pwTEfHU7Owuq7DwsJZNSuSJ8LpVayg3N4vCfALB+mYUckWAgGI+D62q27KsUqVqJEK8uW3ljpXV5ffl7wWfIgDEOXcV5yY+JNllUTdhCYqLbENDbvo0HL4QRFmF6vFCJgNUSsIp6GQW08SNcnjBPF0DANFolN4TRLG8SraRX9ziDfg/Np+cguoLMG8wgFJmASZncPpDEBQV1fwi0tPjEGUVsigQJ5F76lYKasv5dQDQ29v7+7Ef55z4nqjIl2Z36ffrn07x1ymWR6Psd+ewoKQ3eEjjStoyLXL5vJwAZOdmICoOKKqKci6L8nwSzNTgW9EBQw3ANCyrenqvMNX/H5cCQH9vL/u9iIKIOADzjB8AMH99TDQKFouBA+AUi9lvlZETEX/1W38aWfdM7I6M54JKpVDk+YUUfLYFLbcIf+s62KaBan4RciGBfGoS5MyjtOdxqzJ2Uihkpl984WSpj0fBEItZ7wgU55xAhPLBh+udgfINiPf8Z/b573p9IetWM1/YAsuq5hLJxGJBe7r9T//95aUZEMCLrzbB2ZEkot8Aj94oATG+fkOLR60JfSn39HeRGlnkpQtvZmu2XAB3MAxPKIJyoQBWzUHKTcOaH4W3sQw7MQTRrFB9beO/fuXhocT7AHHHm0zwW5rf8BN3y+CA05m/yx586r79mcB/+Foi++AJflOU2SczIyfumDp5MpYcGdn73N/t/ArnnBl7v/if+v4HhkZ/8plvAADv+7Xov/E4AYDqkFuN0RN2amzCalmznjz+EGzOEVnTAW4Z0DJJGLl5mCaHCQbZ6eLpgi0k85WcxQu/BEBdMVh4p/VU+65vawDA908Ei2qNubYtfGtuOgGfVzUzoyM4NZrGQnIeerkoVCzpbyf+fMtlV2/1XDw1ZyuepnVpAOgfTJ3NTpHl8/TkVYnB02wskTMvvOUqnJjKwWPJsLUSFgf3wtbKUBQHSpIfdREXDj+1xy6XyoIM44kL7kvP93VDoPg7AMU5aHj4cXl24PkrL+nw35PJ61emC04hdehF69UDg9R5y2VivYtjy5ZWHBeA2SmO0tyiNTNVujK/oNjNtT6s2BIcBICujTVnx5D08rnTvZkzQoarCG/ejlplDJVKFVo2Bd+KDdB1C5XxI6hXJpAePYWjr57kTWoVlq/hF0CWIql3Fk8ZEKX29l1a0eZfsYuFqwb3HWTF04doxRqf4Ld0tufxAxiaWMCz+4ax99g0VJeC1kavUKraZiZTQLC+8WjN6m0vcoDQHT+bNCIbCABymcV868ZVEESO4cEjMMt5zM5lkMibmJ1NYHrv/yDzykNIHt6PyRMj8CND4rodUD/0VQkAR1f0nZXzRDG7tO/btzgbI+tOPjNgHB9fEDe2eAHLgLc5BHkqjdPD4/jhs6M4lhVxZZsLX7yx2d6+RhXWb7toYtNnH91BRAtLTHd2tI9/N8Y55/SLT629r/Pazltuuvka50MP9fEHR3TiTEZzQMCHWiqoTp0CVbPQyzmczlpQtryf77jubgjFuUYAQFcXEIvhHZjf4ZrUk/H7Tx7a59790rA9X7Lpwk1NqBY1+GpcKEzNYXuTgNIGAeoI4aImQmudaqtCk7iYc95PRAt7op0i0YD5m+V7N3qIuFumF2avfl/W7/G4F+dG7Svq3XR9SwmJhSoc+TJS+Tz2JQwct9qxfzILa+gAWvZF4Q81iEtBt/+drZQxnm5zBBpcz/5kN59bLLKd21pR4+Y4OVaEOxBGsLWAqeEMalsb8JmGPFaua8NEXkX+1CzUwCmTA4TjA/w3Y1mUfSkWs6L371GnD+7/TsWebhrrH7Ad5Sy7ZcsqOLkOr4/hkZMVfG2vifDanRgbH4IpBaG6vDQ8NomGXPpqvmfPV2jHDvsdgZKs7IdzhYy4ad1Ka6ttCmE3x9hsAYoioCnshGTX4eQvJuA0GESfHzMns6BKkjW1+ZFSav4UnP8zERkcoDOlQTQaZbFYzA52P9M48OQrP5/JJi/848Ov2aeOnWTTRY5tR2fxv7tWolAwce/Tp2A3XApAgOKtQ8faLRgaHaJ6fxBXrZZraMcOM8o5ixG9rWQWAFhqYqxn97Mv2YJVJa2YtW3LtHQbaK0REPQziFoB0zM5ML2KkFtAbY2C9VdvglzrRyY1pyyHBX7mcdHltOnuu/+m5e61L/e7zPELa7Vxo3xyjDHmxjUbG7FQkfEXDw/h6+nVSEv1sEAwcxP48q4AoltG0VOXIJ9k2nMVpfZzV73vkzEiu3upx/G2WFAUrdwz5czcJ6cmqjiv1Q9FVLAqbEGwgfxiAsMHhnDJtjCaL2uEbgjQdKCSW2C6VrXJ1Oqf+9pHzwPwUjzezTiW2I9iMTvV9/kfRvy51QPF48Y3Mop03vnt2LC+HguqCuvUBBZGTuM5hcPVUocVIQ33XOLCpVdFMPvKQbCGIoWchFdMITATqrs/tuvmlmg8/qVlC/jdpUfwfe2fa2uNHHWTbvi9yoSbVZ7i6RF9bPgUXtwzAr+pY/1Va+GQZeQSszAKi9A1DZA9tmXo4tTpoWs55zT4nRTF+7oZent55qEvfjWiGF37nj5svrJ/TPpUiw83r27DqlPzEI+N4Sl/LV6q6cCqiVdx3fwkVhZnUN/gheGIwFHXjLwtopwepcj4CR4qJ61XHLWxL1190/+NxWL22+lZMKJbF7q61l985x9vXnfR3/79uta791y3OB8az09WMbFvwn65DDz+3BAG9o5ChwJXuAGKvxaegJ8kWUTFsHeJsso31gzwnp64hamHN5FWuufpnz5lv3L4lLgltBqbRQ/0ZAKZYgltB0/jkqefQsLrxuDq7fA0BcBey+CR3a9BygyCiQIigoF5S0BueJIunE0J3Jg1DocbP/1v11711z3xuBXt7HzLip1xzom2f7NCN/73KNEOLQqw+mJuX+clH8SVt+20VapgKlFBSWfQ4EShUIFtGmCiLNTWerlDFc7f/5Ovb+85k8aMvhquTA9zgskjqzYDXVfhwYYAHm0O4/EaFx7ZUIugTnj/kT3I+T14Xo7A3dGKowMzmJpKQ6ykIWhFrAn58ewlNyGRXMT70ykxUUma+1zNX5rbsa0tNjBgRt+i5GFExDlAfd0QolFQL+cscTi1mXbegfM/8UXW1uiFTiLcbhcsDth6BVq5BHAgXBOy/CgI+5/4afeZG2rlqkMhjUqSC/aq85EZHkHt4UGkh8fw0kIJk1zC8LpGtKYK2Dh+COO+JowqIgr+CHb3j8HpAgwB2OQoYbOX4772bQicGKUbqgs0aRpKLLz+3zkgob//txIHW663efcG8FgM9tw3b2yp2NiUXVgAC62mK3ddjg1NLswtVmAts6qpawA4ZJefakJuKKy6holLFiF6nFuZYGGh/QpOJ04hdfBJnEoehjJ6Gmt5BdMWIeVwIlUfxtaRUUisgnnyQRFMnExb4LIDq9Y1weX1YpdxDGl/PX7W2IJ1E3PCyvK0OSp6uj5/w/WfjQ0MmNHOTuEtSw+KwebRKKttck77mvwvhda0wYbLDrS2YVtHA1yqABkWSsUqBEkEGAMEiZEsw82MK4Z+9tUaDpCtW112TSvU4XnKTb2Kj/7TR3Dzhzvg9lcQHhvFSsXCPBcxWReAYjNsnz6ORLgJMxYhV9CQTFQRCnvhcIhYFZaxfvEUfrnhUryWL+NS0xDY4oQ5Kfm//MAF6zpjAwPmmxHHWXbZj35GPXFdDISPy0EvmOjndmgLwrU+rKhVQASUTQaDCzBNC4LAyOP1WEHV8J569dmvEcAts1B3+mABoy8+Std9vgc+VxjVEuHyHZsghjhCyRRMq4KEqCDTFMGq8QS8lTQWGtoxX65gbLqA+XQBQZ8CL9PgcHC0FJN4buMmWCMJupiV2CwE8VRD+wPP33B5AIjj13vuZ4HqWk6xqLyQQyG3dNJ6Exz1q7BmVRDFio5g2A9iImxOIEGGKxhissvJQ2LxY5XE/StKw8W5+eQw/uzrPXzFynZMDo/DIAU+pwvrtjYhmUui3jSgMWDK64Qlyth86igEfwAzpgtDk0lMJ/KAZUDRCljhlBDkJYg+B562LHQsFFi9uWgekwKNI0Xrnp44rDObD2/ZTeLlfAZ6dQmgGoDUfDGUQBh1NX5w20K1UgUHQZBkMEGmQLjGUlCRJh7Zfc/0dMW6+vZr0dCxA8XULDLZErweBwxDR8jjwLZNfpSnJ0BaFfOChHRrLSKpHHz5BOZDa/HSySTGknlomgmoCjpmp8BUD/y2hsSGNRiZz+MKQROmGKxTzuDdz9TXX9ETj9vd+JUZ/pr5LR/VUpKXi2caMaDQJviaVyBQVwObJMiqCqNSgqlrYIIMh9cnZkoWUuMjt0e2hndKkVUozM0LQ8eGYRs6HIoIVZHAiWFNUwhrWwRE8jmQqmDaocCoDWPFzDgEvw8HqiFMJhZhmhyixwU9mUKbYSJlcnh8HhwLetCcL9FKM8sP++vU2ebwXQB4d/dvM7+aAQ4wVCfKs9r83NJ1G4CrBaIzAElR4PW5IUgS9GoFAjcgiAJk1Ql/pA7FSpkfeWUfvfL4M3i1/zlk5hIQGWDZFpjAIEsMxARcfflmXLDKAXl+AbpTRSHiRU2xhHAlCa1uLU4u6BAECZIo45eeeqzJLACqCjGfQdbnQzFXRTvPCTPlKh8Gdj3o863qicet6DKes81vw5LP8RlMF9NJDoBx2wQ5a0G+lVBkAnELWrkMTdOhVcvg3IapVeEP+hCobaRSRcfk2AgquXm4ZAJnEgRRgqKqEEUBHq8TDrcL269Yh3aXBrtSRdHtgizIaE1OQPa6kIIXVZsQIgsTsgvT8wvYIjHkJSdIEZBcTEPRsuSeT6BoOB03lXNOANi4TBhngeqNLQWthI6kNjuZWXIwm4MI8G+Er6YGLq8TPr8LoiSikM2BmzpIdgGiAx6PG7X19QiEwlBdHogOL4gxKKoDosDBiMPrdUMUBdjcxs6udjjyi7BkCVokgObZRdQU5zBhykhmqjAMQm05j5MOLxypKWQWMyhZAsjQ4GAM61wlu7XdYP+8qv7rHKDB6FKtcBaoGGBz26QbgayeGJsGAAjCUlYcWA852IxATQh6tYJKuQKtUoJl6nB6vNAMG6Lqgsvrhy8YhNPrBxcUuLxeGLoGraqB2zYciggBNoiJaGgIYKXfQqFYhe2SUDJ1uOYS0HJZGFxG1hLgrsxBYTlgLocG3ULEWkTrGgFWeRh3bTdx3UV+sAZ1eLnweXP26+/tFQBwfX50EKYGxgQbtgVSfODuJRPUdQuiwKBpBiq5RVilNJwuF0hUoTgcUBwuqKoKRZbBjSqIW+CmDpEBhmnB5hyyJKCcy+Cyjjok5hcwZrgQCQrQNBO1dU1ouukONN9wG9a2NUGqpLGuQcOu9hzu2JSHd7MLbc0eKN4Qt6DgwktrjxLAu9DP3hRUV/8SB1pDh/dhdvRX3XAAQlMnmCDB71Oh6xpMQ0cqmYReycPlFKGoCgQmQCCACQyqzCEyDtsoQzMMKIqCSqkCzi2oMiDLAhrCCtbXmMi6XViQfUikJ9HcGEa4qRHyig5c++EP4MY1FVx4ZQQ3XlSLSH0YTibA6fIATILfI0Ow6ZK3jFPxmgEOCMgeKLyUObKPL2fygG2BuRsgrvswRLsIvVKxTcOwqxUN6UQSRi4BwSpBVWWIkgBJ4BC4DsY1MK7DoUoIh71QZAbGTXC9AGaV4FAEvG+lArE6gxMNzXCKHAGXAsHhgw4V69a1YkvHCqhODwwSActElQOiwwGHUyXGCIpo1wFA+ngNf1NQPXHY4CY9nceRhdf2jnOAgZgNYuC2BWnV9QhfcTta62Qm6CXGDd1MJ9LWfHLWMitZTnoeErNAtg5LK4FV05gbHwXKWTBY8DoFkFkG6QVwrQjbtrB6ZS12bfBia7CA+QrQ3NAK2eUBiTIsZy1IUlAtZqHls1jM5HF0NAOXU4GsyFQplyFI8krOudIdX6q83yyj4Ht6u4QYoBdffuZ/KJcGEwQbnJ8xQ5tlCMXB4jF3wDHU6OFio48LhbmEsDg5TMX0BHgxCSolQeUkFhMJ2FoR1WIOejEHUQQkkUMrFaBrVSiqhHBzKz567WZsrQfW1zjRefX1sBU/SHbD0kqwq3kIxMEsDU/vn4ZlmvC6XQDnzNCqtqqqG5751p0dBKCvr1t40zSpKzZggwQs9I9+L/nz+00AZJsG57YNALY+OWg+f//pf9j89/dsdTqluwWBP+j3sBcdsjUvoYhCeoprmRlMnR5BKjEHsg0oIke1UkQmkwMHgw2CaQGOQC0URYFezmIulceqxhqsbQLc5WF4rQSsxCEwWJCYje/3zyGZ1XhzUIVp2zCrJejVEjf1KoYO7f8jEOOIv0V3pq+vW+jpecjav7PpOxf8uP9O1K3Uli8pE1/4wNMr7n302qWo8Ks+iPHCFz4kuoUHDzz0iDU7lRKIOLwKhyjLtqw67UxBZwYXmcMhIxBwQfXVwe33QytkYGan8MBjE9ByFX7JBQE7mSNEwgFhXU0FYBL2HJnHj/Yu4hOXRdAadiBY34iwT8Ti7CwvqxHsPTqn/0nPLR1tt35j6LfW+t09cbuvu08Yi/f8jfL5P9my+e+/fRlaViD9o6/mhv/1kc/xf+AMx4n6N3RSBDUsjrgp1q2dMJIn4PW5WCYlIrNYgK4LWFmvsro6LzPMDBLzBS5xmYqSCF2ogmQDkiijULa5qgj2+R2KsCrMhaCbYXB6ns8WPCSXksjnNKwNMbidSo4x7rNMHZmCCcXpprlM3iiXNDnH2SUAfjsoAjiP99hEVPzsf730vg+euOzOYEtL/djPh/7jRtAJvtRdtIGB5eYl7L++OTkrlucr+UzB4QgGeaFQ5uWyxo4OVw6Zgvqk6pQ/ZGla+8RCyW6W3FS280QAaiNuyE4XnddiCwG3VBUVuT+kipn6ov1Hu0/k7CaXzdwq42GXQCrZ/0eWhHtGkiWX0+0jH2kIyiS11XtRyGVzb0tywAEiYhzcfj0KRGGzGHBWK5j3dQvUE7f0x7ofLqYL7z95OmOCmzCzSTGZrf5tzwML9w7dBWVeaL6TSPiG6A1y3VbhcspwqgKVc9nZ1Pipv3TXtRzafu/x0wBh4QfX7D16YPCSkyMLFkmKsJjXEJLsVZs6Gr+Us9x/Mp4TjA1BQ7JJGbT8qydmJqf/4tb7Xpz8nRvDBHDObdrT2SnyaKfI3wTQGw/DsL8aWL0BnoCfgckQJBUycW1PtFN84LVOa/u/TH1TkeiajRdvK61e1wIySrZgV1HUsXDND4rx7fceP33gtm0Sj3LmdPKP+/3O6TVNbnI7RB72KnYwErBrZf45J1XyspFjvlAEms3mtt1wx8cu/UDP3NuWHBDAdwwMmBQbMOm3AKKeuMX7+gTXBx7aB1/DYw2NEba4kDE1cqBsSk07YgNmw9oBOvD926StXx/bDYfjgVBAISJu2YYBS6uyPZ0QeRTsgvsOGgcbtgmOnqdPrzxv/b9c3LmNgQTL5RDRtirgbvvq2FylmP/3dWESVI8Xja2NjYHzd2Tbd31GA0Dvro6ie9meg5F75UAQiswEcEBRpQgABDKwtwUyNo+COfyB7y3ML/JyqSqQIEFxOLQdAzAptjRp22670eIc5G1ve4xLzFYlIqdMbGymuDEaBVvb4P+22+sqM7MCEbpxzsQhRD2WzUFo+MSLzO07XF8fkVxeL1SHqp5BTT1xCzFwnNf7mhoKHw8EnIIFAZKs6q+rBAAQxWzEuxl1fOOkpMg/bar3CRwMhmn1xGKwV8ZOjbt9jjirLsKolOt++OkLQ0vKmnOheOmPCkTEnf7Io7VNTRAIcDjUytJu6fLG9p6oQES2OxR5MlQThmVzEFsucd7IXYMbOAdIqfX9nS/gKrpdLjASru/7eH0LAMgO8XtVrWIJZjkckvXrAfD+3k7h3QfVtXHp5VTHC2ogCIdTBWMkvNlGN4PwstPvBzEBJDB6nW9f70XG7P5op0CX/nC8rin4b7V1PsiS5LQg/zURYe+eiSOWpU/KogDNku55OXqdt6t3wHr3QfUOLr1VqHFUB3RVkUFEtWdmfgn4Mtn43ccqumZyTiBJjSxts9JZ2tmuriXljDsS2lffHIY7FLIA/um9n25e+ZGHZiumLdLMoobmhrqNpWruAiLwcye4UsLcEW4mLgrQbGldtBMqxWI2BwhndFP5ckmQVYskCTZnjS6PUr8klHmDDaZrOBG4zhWuehxo8NnMI+onh05NpmzLIl9ASUgweCmbshkrpc6Niqx3IwGANnZovcMnS8zhNLxeT9O29e07Xlc99y4pYaq6vtqzYo0sK6LhdUiqLHt3LC3kb8q3HS51wqhqgK6R26nEP7EbJSLi/oD7sdWNDoJtWeV8QT8noPp7v7OknTj2TLBw7CUsppNWrReo80sbzyILACrpcn58mI4MJW2ZF+BXrPVnTO5XYWJZm+FTZvLZnDY+s2BZ3P7ZGbfT0rM/ruhazrL0XEA2ps4NKAzYAOBF9oXnXzxWSSXmZLGcgECVQwCQ3jjAgfiSGaaffGn40JGRw6cX5OMnhuDSZ7Nnd1XPiLYArNnEnKEGuarbr1793anBaBSMRzuFxntGJwPNKx4P1ESc2785fW5WKra8e+Lo2T22cWPrM2tbAmwyUTiel5sHAFBPD2wi8Hg3GH3gVCHAM39+aZuD67aMimYfBoD4G1ly45I5oyI3S2AE8IcBUBc6Gbq6wDnIEWnYK6tOZ/SioOvcKTO7wDhArRddfri5rR1lS3ltR2zA5H3d7Axn98RhcR5la/5xZs8F57W8cNmlm5CoeGk5MXmDFGiQOEAYn91azBZgV7UnAfD08QGO9HFOBC4Fak6oDgU19arvnMpNCeBwRqpVzYYJlnxTlVn/EvhAc+OzTlWGCaH+N8alj3MC+MLszDWjk+n8/Eju6JKrwX49RDTVTUiyhIaWhuZzr6HVNAcBkGQl8+b+1w8CuOB0HjVME5WqvuaNKQXnnKgnbnHOHaVsdmdmPvvc7Qdh9HV3CwRw9PYugYpcNq/bDKWK0X5OQS015e2abL6MbK5ivKmVnpHO1TXOmiSgWtHOA8C70LXEeAdvXypiD8X+UrV1NVu29p7NoL1L39WDvkDQBZ0LO86hT/VaBHDb0M6bnisgbyuutxwvyKZFArKF8kU/vus6L8Vidl+0W6YL7jP4xA/aoFf/yTIMeFwO69fNNxqNsvK+124OO0001jhvvv/Wi1e866D4gdukeA+x8oFvfIzx0oWSUwWT5IvfSPdv1ANygIyp1HWKJMIX8IaA8l0A0BOL6/yJj26ceeHJbyfGJ+2BfSdLi5nFJ5Z46Ff3icVitmCUlFRykQO2YySddIjnQINuAEDxjuk/050yuWSCB2XncnrEz5LtLZNAtlC4hLiFuoDEteL8TgBf/u7nP/LxHz8996OI3wFWXoRpkLhoe0Qghd4zGqiumDX78O0bjg1O3jY7u0Beb0BpbmyIiu/mHyiJiHN+v9/e/fJfvbr/4PZIa6uWSs6LmSrfRwDf09spAku6wKXxcUtggIvpoQPDs9zv99L8Se7jPMo++8EnZsoG/0y+lKmpNSdLAacyPjhfHVmOhXxPtF8ggvnid/RP/rR/vkURkOOU8wQpdym9W4B6e6PUu2tV4P5HHns+Yk6t1xU/Gt0W9GIViUxp4fj4bEvsfxLlZQkdotEo9XYfFw+94nlofnz0xoJmIxL2c1RNWigYd9zy9d3ffzvPvm71auXF06fdN+w8XzlwZMRxOp2foHdvlcBnHr235Qvf/PGddfURb65KW0PaRLotLM8em1zsn9qT6usD7KVGztJ4/t8fD/3kiDnw3Z/spu4brqx/5bVRdtUqOnU6Uf7yiLPjsbrCITFYabSAgSX/GYD1uzR/RIT/D7TvL3dOM2fEAAAAAElFTkSuQmCC';   // sorpresa: triplo clic sul logo
     // logo SRA (squaletto, PNG 92x64 dentro lo script)
     var SRA_LOGO = 'data:image/png;base64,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';   // tenere uguale al numero nella prima riga
@@ -348,7 +348,7 @@
                         try {
                             var doc = new DOMParser().parseFromString(r.responseText || '', 'text/html');
                             var ths = Array.prototype.slice.call(doc.querySelectorAll('table th'));
-                            var th = ths.filter(function (x) { return /^(titolo|title)$/i.test(String(x.textContent || '').replace(/\s+/g, ' ').trim()); })[0];
+                            var th = ths.filter(function (x) { return /^(titolo|title|titel|titre|t[ií]tulo|tytu[lł]|n[aá]zev|n[aá]zov|teitl)$/i.test(String(x.textContent || '').replace(/\s+/g, ' ').trim()); })[0];
                             var td = th ? (th.nextElementSibling || (th.parentNode && th.parentNode.querySelector('td'))) : null;
                             var t = td ? String(td.textContent || '').replace(/\s+/g, ' ').trim() : '';
                             resolve({ ok: true, title: t });
@@ -448,11 +448,29 @@
                             var table = doc.querySelector('table#table-inventory');
                             if (!table) { resolve({ ok: true, bins: [] }); return; }
                             var hs = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return invClean(th.textContent); });
-                            function col(re, fb) { var i = hs.findIndex(function (h) { return re.test(h); }); return i >= 0 ? i : fb; }
-                            var iC = col(/^(container|contenitore)/i, 0), iQ = col(/^(quantit|qty|quantity|units?)/i, 5), iD = col(/^dispos/i, 6), iO = col(/^(owner|propriet|cliente)/i, 7);
-                            var iL = col(/^(lpn|licen|targa)/i, 4);
                             var trs = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
                             if (!trs.length) { trs = Array.prototype.slice.call(table.querySelectorAll('tr')).filter(function (tr) { return tr.querySelector('td'); }); }
+                            // v4.23: intestazioni cercate in piu' lingue; se non le trovo, riconosco la colonna dai valori
+                            // (P-... = container, SELLABLE = disposition, UNOWNED / CUSTOMER_SHIPMENT = owner)
+                            var cells = trs.map(function (tr) { return Array.prototype.map.call(tr.querySelectorAll('td'), function (td) { return invClean(td.textContent); }); });
+                            function byVal(re) {
+                                var best = -1, bn = 0, k, n;
+                                for (k = 0; k < hs.length || (cells[0] && k < cells[0].length); k++) {
+                                    n = cells.filter(function (c) { return re.test(String(c[k] || '')); }).length;
+                                    if (n > bn) { bn = n; best = k; }
+                                }
+                                return best;
+                            }
+                            function col(re, vre, fb) {
+                                var i = hs.findIndex(function (h) { return re.test(h); }); if (i >= 0) { return i; }
+                                if (vre) { i = byVal(vre); if (i >= 0) { return i; } }
+                                return fb;
+                            }
+                            var iC = col(/^(container|contenitore|conteneur|contenedor|beh[aä]lter|kontener|kontejner|kontajner|houder|beh[aå]llare)/i, /^P-/i, 0);
+                            var iQ = col(/^(quantit|qty|units?|menge|anzahl|cantidad|ilo[sś][cć]|mno[zž]stv|aantal|antal|st[uü]ck)/i, null, 5);
+                            var iD = col(/^(dispos|dyspozy|zustand|estado|stav)/i, /^(SELLABLE|UNSELLABLE|DAMAGED|CUSTOMER_DAMAGED|DEFECTIVE|EXPIRED)$/i, 6);
+                            var iO = col(/^(owner|propriet|cliente|eigent[uü]mer|besitzer|propietario|w[lł]a[sś]ciciel|vlastn[ií]k|eigenaar|[aä]gare)/i, /^(UNOWNED|CUSTOMER_SHIPMENT)$/i, 7);
+                            var iL = col(/^(lpn|licen|targa|kennzeichen|plaque|matr[ií]cula)/i, null, 4);
                             var out = [];
                             trs.forEach(function (tr) {
                                 var c = Array.prototype.map.call(tr.querySelectorAll('td'), function (td) { return invClean(td.textContent); });
@@ -465,12 +483,15 @@
                                 if (own !== 'UNOWNED' && own !== 'CUSTOMER_SHIPMENT') { return; }
                                 out.push({ bin: cont.toUpperCase(), owner: own === 'UNOWNED' ? 'unow' : 'cust', qty: qty, lpn: lpn });
                             });
-                            // bin unici, sommando le quantita' dello stesso container (tengo il primo owner visto) e raccogliendo gli LPN
+                            // bin unici PER OWNER, sommando le quantita' e raccogliendo gli LPN.
+                            // v4.23: prima un bin con pezzi sia UNOWNED sia CUSTOMER_SHIPMENT prendeva l'owner della prima riga
+                            // e sommava tutti i pezzi: i pezzi UNOWNED potevano finire come Customer Shipment (e viceversa).
                             var seen = {}, uniq = [];
                             out.forEach(function (b) {
-                                if (!seen[b.bin]) { seen[b.bin] = { bin: b.bin, owner: b.owner, qty: 0, lpns: [] }; uniq.push(seen[b.bin]); }
-                                seen[b.bin].qty += b.qty;
-                                if (b.lpn && seen[b.bin].lpns.indexOf(b.lpn) < 0) { seen[b.bin].lpns.push(b.lpn); }
+                                var key = b.bin + '|' + b.owner;
+                                if (!seen[key]) { seen[key] = { bin: b.bin, owner: b.owner, qty: 0, lpns: [] }; uniq.push(seen[key]); }
+                                seen[key].qty += b.qty;
+                                if (b.lpn && seen[key].lpns.indexOf(b.lpn) < 0) { seen[key].lpns.push(b.lpn); }
                             });
                             resolve({ ok: true, bins: uniq });
                         } catch (e) { resolve({ ok: false, err: e.message }); }
@@ -525,7 +546,7 @@
                     }
                 }
                 await ensureFloors(unow.concat(cust).map(function (b) { return b.bin; }), 8000);
-                function byFloor(a, b) { return prioRank(floorCache[a.bin] === undefined ? 99 : floorCache[a.bin]) - prioRank(floorCache[b.bin] === undefined ? 99 : floorCache[b.bin]); }
+                function byFloor(a, b) { return (prioRank(floorCache[a.bin] === undefined ? 99 : floorCache[a.bin]) - prioRank(floorCache[b.bin] === undefined ? 99 : floorCache[b.bin])) || ((b.qty || 1) - (a.qty || 1)); }   // v4.23: stesso piano -> prima il bin con piu' pezzi
                 unow.sort(byFloor); cust.sort(byFloor);
                 // pezzi gia' prenotati da righe dello stesso articolo assegnate in un giro precedente e non ancora prelevate:
                 // vanno sottratti, cosi' una riga aggiunta dopo non riceve lo stesso bin se il pezzo e' uno solo.
@@ -534,13 +555,13 @@
                     if (String(x.fnsku).toUpperCase() !== startCode) { return; }
                     if (group.indexOf(x) >= 0) { return; }                // la riga e' nel gruppo che sto allocando ora
                     if (x.done >= x.qty || (x.bins && x.bins.length)) { return; }   // gia' fatta o gia' send-run
-                    (x.preBins || []).forEach(function (pb) { reserved[pb.bin] = (reserved[pb.bin] || 0) + (pb.n || 1); });
+                    (x.preBins || []).forEach(function (pb) { var rk = pb.bin + '|' + (pb.owner || 'unow'); reserved[rk] = (reserved[rk] || 0) + (pb.n || 1); });
                 });
                 var anyInInv = (unow.length + cust.length) > 0;   // l'articolo e' in inventario (anche se tutto prenotato)
                 var onlyCust = (unow.length === 0 && cust.length > 0);   // solo Customer Shipment: nessun UNOWNED disponibile
                 var binLpn = {};   // bin -> LPN trovati in inventario
                 unow.concat(cust).forEach(function (b) { if (b.lpns && b.lpns.length) { binLpn[b.bin] = (binLpn[b.bin] || []).concat(b.lpns.filter(function (x) { return (binLpn[b.bin] || []).indexOf(x) < 0; })); } });
-                var pool = unow.concat(cust).map(function (b) { return { bin: b.bin, owner: b.owner, via: b.via, left: Math.max(0, b.qty - (reserved[b.bin] || 0)) }; });
+                var pool = unow.concat(cust).map(function (b) { return { bin: b.bin, owner: b.owner, via: b.via, left: Math.max(0, b.qty - (reserved[b.bin + '|' + b.owner] || 0)) }; });
 
                 // alloca ai membri del gruppo, senza mai riusare un bin oltre i pezzi che ha
                 for (var gi = 0; gi < group.length; gi++) {
@@ -551,7 +572,7 @@
                         if (pool[pk].left <= 0) { continue; }
                         var take = Math.min(pool[pk].left, need);
                         pool[pk].left -= take; need -= take;
-                        var ex = pbins.filter(function (x) { return x.bin === pool[pk].bin; })[0];
+                        var ex = pbins.filter(function (x) { return x.bin === pool[pk].bin && x.owner === pool[pk].owner; })[0];
                         if (ex) { ex.n += take; } else { pbins.push({ bin: pool[pk].bin, owner: pool[pk].owner, n: take }); }
                         if (pool[pk].via && !pvia) { pvia = pool[pk].via; }
                     }
@@ -613,7 +634,8 @@
                 var r = targets[i];
                 if (r.done >= r.qty || isQok(r) || (r.claims && r.claims.length) || r.login || r.forced || !r.bin) { continue; }   // cambiata durante la pausa dell'Auto
                 var curFloor = floorCache[String(r.bin).toUpperCase()];
-                if (curFloor === undefined || prioRank(curFloor) === 0) { continue; }   // piano ignoto o gia' in cima
+                // v4.23: anche col piano ignoto o gia' in cima controllo l'inventario, perche' un bin Customer Shipment
+                // si cambia sempre con un UNOWNED (lo so solo dopo aver letto FC Research)
                 checked++;
                 setMsg('work', 'Ottimizza bin...', (i + 1) + ' / ' + targets.length + '  |  ' + (r.title || r.fnsku));
                 // inventario UNOWNED dell'articolo (+ codici alternativi, come fa l'inventario normale)
@@ -622,7 +644,7 @@
                 function soakBins(bb) {
                     bb.forEach(function (b) {
                         var k = b.bin.toUpperCase();
-                        if (b.owner) { binOwner[k] = b.owner; }
+                        if (b.owner && binOwner[k] !== 'unow') { binOwner[k] = b.owner; }   // bin misto: vale UNOWNED
                         if (b.lpns && b.lpns.length) { binLpn[k] = (binLpn[k] || []).concat(b.lpns.filter(function (x) { return (binLpn[k] || []).indexOf(x) < 0; })); }
                     });
                 }
@@ -645,12 +667,17 @@
                 }
                 r.onlyCust = false;   // esistono UNOWNED: non e' "solo CS"
                 await ensureFloors(unow.map(function (b) { return b.bin; }), 8000);
-                // solo UNOWNED su piano MIGLIORE del bin attuale, ordinati per gerarchia
+                // bin attuale Customer Shipment (e non anche UNOWNED): va bene qualsiasi UNOWNED, su qualsiasi piano.
+                // Altrimenti solo UNOWNED su piano MIGLIORE del bin attuale. Ordinati per piano e, a parita', per pezzi.
+                var wasCust = binOwner[String(r.bin).toUpperCase()] === 'cust';
                 var better = unow.filter(function (b) {
+                    if (b.bin.toUpperCase() === String(r.bin).toUpperCase()) { return false; }
+                    if (wasCust) { return true; }
                     var f = floorCache[b.bin.toUpperCase()];
-                    return f !== undefined && prioRank(f) < prioRank(curFloor);
+                    return curFloor !== undefined && f !== undefined && prioRank(f) < prioRank(curFloor);
                 });
-                better.sort(function (a, b) { return prioRank(floorCache[a.bin.toUpperCase()]) - prioRank(floorCache[b.bin.toUpperCase()]); });
+                function rk(b) { var f = floorCache[b.bin.toUpperCase()]; return f === undefined ? 999 : prioRank(f); }
+                better.sort(function (a, b) { return (rk(a) - rk(b)) || ((b.qty || 1) - (a.qty || 1)); });
                 if (!better.length) { r.invLpn = lpnOf(r.bin); if (binOwner[String(r.bin).toUpperCase()]) { r.preOwner = binOwner[String(r.bin).toUpperCase()]; } continue; }
                 // alloca per coprire TUTTA la quantita', senza riusare un bin oltre il disponibile
                 var need = Math.max(0, r.qty - r.done), pbins = [], pvia = '', local = [];
@@ -675,11 +702,17 @@
                 r.optimized = true;   // bin cambiato da Ottimizza bin: la scrittura sul Quip lo riporta al posto di quello di PS
                 var nf = floorCache[pbins[0].bin.toUpperCase()];
                 if (nf !== undefined) { r.mod = pianoFromFloor(nf, 'A'); r.modFound = true; }
-                addLog('Ottimizza bin: ' + (r.title || r.fnsku) + ' su ' + pbins.map(function (b) { return b.bin; }).join(', ') + ' (piano migliore)' + (pvia ? ' [via ' + pvia + ']' : ''));
+                else {
+                    // v4.23: piano del nuovo bin non ancora noto: tolgo il mod del bin di PS (sarebbe sbagliato) e lo cerco.
+                    // Finche' manca il mod il bin non si scrive nel Quip.
+                    r.mod = ''; r.modFound = false;
+                    (function (rr, bb) { lookupFloor(bb).then(function (f) { if (f !== null && rr.bin === bb) { rr.mod = pianoFromFloor(f, 'A'); rr.modFound = true; save(); renderTable(); } }); })(r, r.bin);
+                }
+                addLog('Ottimizza bin: ' + (r.title || r.fnsku) + ' su ' + pbins.map(function (b) { return b.bin; }).join(', ') + (wasCust ? ' (al posto di un Customer Shipment)' : ' (piano migliore)') + (pvia ? ' [via ' + pvia + ']' : ''));
                 moved++;
             }
             save(); computeClaims(); renderTable();
-            setMsg(moved ? 'ok' : 'idle', 'Ottimizza bin', moved + (moved === 1 ? ' riga spostata' : ' righe spostate') + ' su piano migliore' + (checked ? ' (su ' + checked + ' controllate)' : ''));
+            setMsg(moved ? 'ok' : 'idle', 'Ottimizza bin', moved + (moved === 1 ? ' riga spostata' : ' righe spostate') + (checked ? ' (su ' + checked + ' controllate)' : ''));
             optEverRun = true;   // da qui il pulsante puo' diventare verde (finche' non arrivano righe nuove)
         } catch (e) {
             addLog('Ottimizza bin: errore ' + (e && e.message ? e.message : e)); setMsg('bad', 'Ottimizza bin', 'Errore durante la ricerca');
