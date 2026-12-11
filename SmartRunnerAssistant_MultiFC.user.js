@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Smart Runner Assistant Multi-FC
 // @namespace    sra.multifc
-// @version      3.3
+// @version      3.4
 // @author       pregnm
 // @description  POPS Send Runner assistant multi-magazzino (standalone, nessun loader)
 // @match        https://rodeo-dub.amazon.com/null/sra*
@@ -26,7 +26,7 @@
 
 (function () {
     'use strict';
-    var SR_VERSION = '3.3';
+    var SR_VERSION = '3.4';
     // logo SRA (squaletto, PNG 92x64 dentro lo script)
     var SRA_LOGO = 'data:image/png;base64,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';   // tenere uguale al numero nella prima riga
 
@@ -563,63 +563,135 @@
     var optEverRun = false;   // true dopo la prima ricerca di "Ottimizza bin" (serve per il colore verde)
     var optPausedAuto = false;   // true se Ottimizza ha messo in pausa l'Auto e deve riprenderlo a fine ricerca (Stop lo annulla)
     function invClean(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
-    function fcrInv(code) {
-        return new Promise(function (resolve0) {
-            var fin = false, wd = setTimeout(function () { resolve({ ok: false, err: 'timeout' }); }, 50000);   // v2.6: se la richiesta resta appesa (nessuna risposta, nessun timeout) non blocco la ricerca bin
-            function resolve(v) { if (fin) { return; } fin = true; clearTimeout(wd); resolve0(v); }
-            var tries = 0;
-            (function go() {
-                tries++;
-                GM_xmlhttpRequest({
-                    method: 'GET', url: FCR_INV + encodeURIComponent(code), timeout: 20000,
-                    onload: function (r) {
-                        fcrInvDbg = { code: code, http: r.status, url: String(r.finalUrl || '').slice(0, 90), len: String(r.responseText || '').length }; fcrInvRaw = String(r.responseText || '');
-                        if (r.status !== 200) { if (tries < 2) { setTimeout(go, 800); } else { resolve({ ok: false, err: 'HTTP ' + r.status }); } return; }
-                        try {
-                            var doc = new DOMParser().parseFromString(r.responseText || '', 'text/html');
-                            var table = doc.querySelector('table#table-inventory');
-                            fcrInvDbg.title = String(doc.title || '').slice(0, 60); fcrInvDbg.table = !!table; fcrInvDbg.tables = doc.querySelectorAll('table').length;
-                            fcrInvDbg.ids = Array.prototype.map.call(doc.querySelectorAll('table[id]'), function (x) { return x.id; }).join(',').slice(0, 80);
-                            if (!table) { resolve({ ok: true, bins: [] }); return; }
-                            var hs = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return invClean(th.textContent); });
-                            function col(re, fb) { var i = hs.findIndex(function (h) { return re.test(h); }); return i >= 0 ? i : fb; }
-                            var iC = col(/^(container|contenitore)/i, 0), iQ = col(/^(quantit|qty|quantity|units?)/i, 5), iD = col(/^dispos/i, 6), iO = col(/^(owner|propriet|cliente)/i, 7);
-                            var iL = col(/^(lpn|licen|targa)/i, 4);
-                            var trs = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
-                            if (!trs.length) { trs = Array.prototype.slice.call(table.querySelectorAll('tr')).filter(function (tr) { return tr.querySelector('td'); }); }
-                            fcrInvDbg.hs = hs.join(' | ').slice(0, 200); fcrInvDbg.n = trs.length; fcrInvDbg.idx = [iC, iQ, iD, iO, iL].join(',');
-                            fcrInvDbg.first = trs[0] ? Array.prototype.map.call(trs[0].querySelectorAll('td'), function (td) { return invClean(td.textContent).slice(0, 25); }).join(' | ').slice(0, 220) : '';
-                            var out = [], skip = [];   // righe scartate: perche' (per il log)
-                            trs.forEach(function (tr) {
-                                var c = Array.prototype.map.call(tr.querySelectorAll('td'), function (td) { return invClean(td.textContent); });
-                                if (!c.length) { return; }
-                                var cont = c[iC] || '', disp = String(c[iD] || '').toUpperCase(), own = String(c[iO] || '').toUpperCase();
-                                var qty = parseInt(String(c[iQ] || '1').replace(/[^\d]/g, ''), 10) || 1;   // pezzi in quel bin
-                                var lpn = String(c[iL] || '').trim();                                      // LPN del pezzo (se presente)
-                                if (!/^P-/i.test(cont)) { skip.push(cont + ' (non P-)'); return; }           // solo bin veri P-
-                                if (disp !== 'SELLABLE') { skip.push(cont + ' ' + disp); return; }           // solo SELLABLE
-                                if (own !== 'UNOWNED' && own !== 'CUSTOMER_SHIPMENT') { skip.push(cont + ' ' + own); return; }
-                                out.push({ bin: cont.toUpperCase(), owner: own === 'UNOWNED' ? 'unow' : 'cust', qty: qty, lpn: lpn });
-                            });
-                            // bin unici PER OWNER, sommando le quantita' e raccogliendo gli LPN.
-                            // v2.4: prima un bin con pezzi sia UNOWNED sia CUSTOMER_SHIPMENT prendeva l'owner della prima riga
-                            // e sommava tutti i pezzi: i pezzi UNOWNED potevano finire come Customer Shipment (e viceversa).
-                            var seen = {}, uniq = [];
-                            out.forEach(function (b) {
-                                var key = b.bin + '|' + b.owner;
-                                if (!seen[key]) { seen[key] = { bin: b.bin, owner: b.owner, qty: 0, lpns: [] }; uniq.push(seen[key]); }
-                                seen[key].qty += b.qty;
-                                if (b.lpn && seen[key].lpns.indexOf(b.lpn) < 0) { seen[key].lpns.push(b.lpn); }
-                            });
-                            fcrInvDbg.rows = out.length; fcrInvDbg.bins = uniq.length;
-                            resolve({ ok: true, bins: uniq, skip: skip, nrows: trs.length });
-                        } catch (e) { resolve({ ok: false, err: e.message }); }
-                    },
-                    onerror: function () { fcrInvDbg = { code: code, err: 'rete (onerror)' }; if (tries < 2) { setTimeout(go, 800); } else { resolve({ ok: false, err: 'rete' }); } },
-                    ontimeout: function () { fcrInvDbg = { code: code, err: 'timeout' }; resolve({ ok: false, err: 'timeout' }); }
-                });
-            })();
+    // v3.4: FC Research manda l'inventario a pezzi (in fondo alla pagina c'e' un "pagination-token" se ce ne sono altri):
+    // con molti codici X00... i bin UNOWNED stanno nei pezzi successivi, che il browser carica scorrendo.
+    // Qui leggo anche quelli. Il modo di chiedere il pezzo dopo non e' documentato: provo piu' modi e ricordo quello che funziona.
+    var fcrPageMode = '';
+    try { fcrPageMode = String(GM_getValue('sra_fcr_pagemode', '') || ''); } catch (e) { fcrPageMode = ''; }
+    var fcrPageLog = [];   // tentativi dell'ultima lettura (per la diagnosi)
+    function fcrReq(o) {
+        return new Promise(function (res) {
+            var done = false, wd = setTimeout(function () { fin({ status: 0, text: '', err: 'timeout' }); }, 25000);
+            function fin(v) { if (done) { return; } done = true; clearTimeout(wd); res(v); }
+            try {
+                GM_xmlhttpRequest(Object.assign({ method: 'GET', timeout: 20000,
+                    onload: function (r) { fin({ status: r.status, text: String(r.responseText || ''), url: String(r.finalUrl || '') }); },
+                    onerror: function () { fin({ status: 0, text: '', err: 'rete' }); },
+                    onabort: function () { fin({ status: 0, text: '', err: 'abort' }); },
+                    ontimeout: function () { fin({ status: 0, text: '', err: 'timeout' }); } }, o));
+            } catch (e) { fin({ status: 0, text: '', err: e.message }); }
         });
+    }
+    // legge un pezzo di inventario: intestazioni (se ci sono), righe (celle) e segnalibro per il pezzo dopo
+    function invParse(html) {
+        html = String(html || '');
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var table = doc.querySelector('table#table-inventory');
+        if (!table && /<tr[\s>]/i.test(html) && !/<table[\s>]/i.test(html)) { table = new DOMParser().parseFromString('<table><tbody>' + html + '</tbody></table>', 'text/html').querySelector('table'); }
+        var tk = doc.querySelector('.pagination-token');
+        var out = { doc: doc, table: !!table, hs: [], rows: [], token: tk ? String(tk.textContent || '').trim() : null };
+        if (!table) {
+            // risposta in JSON con dentro l'HTML delle righe
+            try { var j = JSON.parse(html); var hj = j && (j.html || j.content || j.rows || j.data); if (typeof hj === 'string' && /<tr/i.test(hj)) { var o2 = invParse(hj); if (j.nextToken !== undefined && o2.token === null) { o2.token = typeof j.nextToken === 'string' ? j.nextToken : JSON.stringify(j.nextToken); } return o2; } } catch (e) { /* non e' JSON */ }
+            return out;
+        }
+        out.hs = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return invClean(th.textContent); });
+        var trs = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+        if (!trs.length) { trs = Array.prototype.slice.call(table.querySelectorAll('tr')).filter(function (tr) { return tr.querySelector('td'); }); }
+        out.rows = trs.map(function (tr) { return Array.prototype.map.call(tr.querySelectorAll('td'), function (td) { return invClean(td.textContent); }); }).filter(function (c) { return c.length; });
+        return out;
+    }
+    function tokMore(tok) {
+        if (tok === null || tok === undefined) { return false; }
+        var t = String(tok).trim();
+        if (!t || /^(false|null|undefined)$/i.test(t)) { return false; }
+        if (/^true$/i.test(t)) { return true; }
+        try { var j = JSON.parse(t); var r = (j && j.request) || j; return !!(r && r.nextToken); } catch (e) { return true; }
+    }
+    // modi di chiedere il pezzo successivo
+    function nextReqs(code, tok) {
+        var base = FCR + '/' + BUILDING + '/results/inventory', q = FCR_INV + encodeURIComponent(code), j = null, rq = null;
+        try { j = JSON.parse(tok); rq = (j && j.request) || j; } catch (e) { j = null; }
+        var nt = rq && rq.nextToken ? (typeof rq.nextToken === 'string' ? rq.nextToken : JSON.stringify(rq.nextToken)) : '';
+        var L = [];
+        if (nt) {
+            L.push({ m: 'get-nextToken', o: { method: 'GET', url: q + '&nextToken=' + encodeURIComponent(nt) } });
+            L.push({ m: 'post-json', o: { method: 'POST', url: base, headers: { 'Content-Type': 'application/json' }, data: JSON.stringify(rq) } });
+            L.push({ m: 'post-json-s', o: { method: 'POST', url: q, headers: { 'Content-Type': 'application/json' }, data: JSON.stringify(rq) } });
+            L.push({ m: 'post-form', o: { method: 'POST', url: q, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, data: 'nextToken=' + encodeURIComponent(nt) } });
+            L.push({ m: 'get-token', o: { method: 'GET', url: q + '&token=' + encodeURIComponent(nt) } });
+        }
+        L.push({ m: 'repeat', o: { method: 'GET', url: q } });   // segnalibro "true": a volte basta richiedere la stessa pagina
+        if (fcrPageMode) { L.sort(function (a, b) { return (a.m === fcrPageMode ? 0 : 1) - (b.m === fcrPageMode ? 0 : 1); }); }
+        return L;
+    }
+    async function fcrInv(code) {
+        var dbg = fcrInvDbg = { code: code };
+        fcrPageLog = []; fcrInvRaw = '';
+        var r = null;
+        for (var tries = 0; tries < 2; tries++) {
+            r = await fcrReq({ url: FCR_INV + encodeURIComponent(code) });
+            if (r.status === 200) { break; }
+            await qwSleep(800);
+        }
+        dbg.http = r.status; dbg.url = String(r.url || '').slice(0, 90); dbg.len = r.text.length; fcrInvRaw = r.text;
+        if (r.status !== 200) { dbg.err = r.err || ('HTTP ' + r.status); return { ok: false, err: r.err || ('HTTP ' + r.status) }; }
+        try {
+            var p = invParse(r.text);
+            dbg.title = String(p.doc.title || '').slice(0, 60); dbg.table = p.table; dbg.tables = p.doc.querySelectorAll('table').length;
+            dbg.ids = Array.prototype.map.call(p.doc.querySelectorAll('table[id]'), function (x) { return x.id; }).join(',').slice(0, 80);
+            if (!p.table) { return { ok: true, bins: [] }; }
+            var hs = p.hs, rows = p.rows.slice(), seenRow = {};
+            rows.forEach(function (c) { seenRow[c.join('\u0001')] = (seenRow[c.join('\u0001')] || 0) + 1; });
+            fcrPageLog.push('pezzo 1: ' + p.rows.length + ' righe, segnalibro ' + (p.token === null ? 'nessuno' : String(p.token).slice(0, 40)));
+            // pezzi successivi
+            var tok = p.token, t0 = Date.now();
+            for (var pg = 2; pg <= 15 && tokMore(tok) && Date.now() - t0 < 40000; pg++) {
+                var got = null, reqs = nextReqs(code, tok);
+                for (var k = 0; k < reqs.length && !got; k++) {
+                    if (reqs[k].m === 'repeat') { await qwSleep(1200); }
+                    var rr = await fcrReq(reqs[k].o);
+                    var pp = rr.status === 200 ? invParse(rr.text) : null;
+                    var fresh = pp ? pp.rows.filter(function (c) { var kk = c.join('\u0001'); return !seenRow[kk]; }) : [];
+                    fcrPageLog.push('pezzo ' + pg + ' ' + reqs[k].m + ': http ' + rr.status + (rr.err ? ' ' + rr.err : '') + ', ' + rr.text.length + ' car., ' + (pp ? pp.rows.length + ' righe (' + fresh.length + ' nuove)' : '-') + (pp && pp.token !== null ? ', segnalibro ' + String(pp.token).slice(0, 30) : ''));
+                    if (fcrInvPages.length < 6) { fcrInvPages.push('--- pezzo ' + pg + ' ' + reqs[k].m + ' http ' + rr.status + ' ---\n' + rr.text.slice(0, 4000)); }
+                    if (fresh.length) {
+                        got = pp;
+                        fresh.forEach(function (c) { seenRow[c.join('\u0001')] = 1; rows.push(c); });
+                        if (fcrPageMode !== reqs[k].m) { fcrPageMode = reqs[k].m; try { GM_setValue('sra_fcr_pagemode', fcrPageMode); } catch (e) { /* niente */ } }
+                    }
+                }
+                if (!got) { break; }   // nessun modo ha dato righe nuove: mi fermo con quelle che ho
+                tok = got.token;
+            }
+            dbg.pages = fcrPageLog.length;
+            function col(re, fb) { var i = hs.findIndex(function (h) { return re.test(h); }); return i >= 0 ? i : fb; }
+            var iC = col(/^(container|contenitore)/i, 0), iQ = col(/^(quantit|qty|quantity|units?)/i, 5), iD = col(/^dispos/i, 6), iO = col(/^(owner|propriet|cliente|consumer)/i, 7);
+            var iL = col(/^(lpn|licen|targa)/i, 4);
+            dbg.hs = hs.join(' | ').slice(0, 200); dbg.n = rows.length; dbg.idx = [iC, iQ, iD, iO, iL].join(',');
+            dbg.first = rows[0] ? rows[0].map(function (x) { return x.slice(0, 25); }).join(' | ').slice(0, 220) : '';
+            var out = [], skip = [];   // righe scartate: perche' (per il log)
+            rows.forEach(function (c) {
+                var cont = c[iC] || '', disp = String(c[iD] || '').toUpperCase(), own = String(c[iO] || '').toUpperCase();
+                var qty = parseInt(String(c[iQ] || '1').replace(/[^\d]/g, ''), 10) || 1;   // pezzi in quel bin
+                var lpn = String(c[iL] || '').trim();                                      // LPN del pezzo (se presente)
+                if (!/^P-/i.test(cont)) { skip.push(cont + ' (non P-)'); return; }           // solo bin veri P-
+                if (disp !== 'SELLABLE') { skip.push(cont + ' ' + disp); return; }           // solo SELLABLE
+                if (own !== 'UNOWNED' && own !== 'CUSTOMER_SHIPMENT') { skip.push(cont + ' ' + own); return; }
+                out.push({ bin: cont.toUpperCase(), owner: own === 'UNOWNED' ? 'unow' : 'cust', qty: qty, lpn: lpn });
+            });
+            // bin unici PER OWNER, sommando le quantita' e raccogliendo gli LPN
+            // (prima un bin con pezzi sia UNOWNED sia CUSTOMER_SHIPMENT prendeva l'owner della prima riga)
+            var seen = {}, uniq = [];
+            out.forEach(function (b) {
+                var key = b.bin + '|' + b.owner;
+                if (!seen[key]) { seen[key] = { bin: b.bin, owner: b.owner, qty: 0, lpns: [] }; uniq.push(seen[key]); }
+                seen[key].qty += b.qty;
+                if (b.lpn && seen[key].lpns.indexOf(b.lpn) < 0) { seen[key].lpns.push(b.lpn); }
+            });
+            dbg.rows = out.length; dbg.bins = uniq.length;
+            return { ok: true, bins: uniq, skip: skip, nrows: rows.length };
+        } catch (e) { return { ok: false, err: e.message }; }
     }
     async function pickBestBin(bins) {
         if (bins.length === 1) { return bins[0]; }
@@ -631,7 +703,7 @@
     function sumQ(list) { var s = 0; list.forEach(function (b) { s += (b.qty || 1); }); return s; }
     function needsBin(x) { return x.fnsku && !x.bin && !x.notInInv && (!x.binTried || Date.now() - (x.binTriedAt || 0) > 120000) && x.done < x.qty && !(x.bins && x.bins.length) && !isQok(x) && !(x.preBins && x.preBins.length); }
     // Diagnosi (Impostazioni): scrive nel log lo stato della ricerca bin e cosa risponde FC Research per un articolo
-    var fcrInvDbg = null, fcrInvRaw = '';
+    var fcrInvDbg = null, fcrInvRaw = '', fcrInvPages = [];
     async function binDiag() {
         var lines = [];
         function D(m) { addLog('DIAG ' + m); lines.push(m); }
@@ -647,8 +719,10 @@
         if (!code) { return; }
         code = String(code).trim().toUpperCase();
         D('leggo FC Research per ' + code + ' (' + FCR_INV + code + ')');
-        fcrInvDbg = null; fcrInvRaw = '';
+        fcrInvDbg = null; fcrInvRaw = ''; fcrInvPages = [];
         var res = await fcrInv(code);
+        fcrPageLog.forEach(function (x) { D(x); });
+        if (fcrPageMode) { D('modo per i pezzi successivi: ' + fcrPageMode); }
         D('risultato: ' + (res.ok ? 'ok, bin ' + res.bins.map(function (b) { return b.bin + ' ' + b.owner + ' x' + b.qty; }).join(', ') : 'ERRORE ' + res.err));
         if (res.skip && res.skip.length) { D('scartate ' + res.skip.length + ': ' + res.skip.slice(0, 10).join(', ')); }
         var g = fcrInvDbg || {};
@@ -659,8 +733,27 @@
             D('righe=' + g.n + ' indici C,Q,D,O,L=' + g.idx + ' utili=' + g.rows + ' bin=' + g.bins);
             D('prima riga: ' + g.first);
         }
+        // come chiede FC Research i pezzi successivi: cerco "pagination" negli script della pagina dei risultati
+        var jsInfo = [];
+        try {
+            var rp = await fcrReq({ url: FCR + '/' + BUILDING + '/results?s=' + encodeURIComponent(code) });
+            var srcs = [], m, re = /<script[^>]+src=["']([^"']+)["']/gi;
+            while ((m = re.exec(rp.text))) { srcs.push(m[1]); }
+            jsInfo.push('pagina risultati: http ' + rp.status + ', ' + rp.text.length + ' car., script: ' + srcs.length);
+            var inl = rp.text.match(/[^\n]{0,300}pagination[^\n]{0,600}/gi) || [];
+            inl.slice(0, 5).forEach(function (x) { jsInfo.push('[pagina] ' + x); });
+            for (var si = 0; si < srcs.length && si < 25; si++) {
+                var u = srcs[si]; if (/^\/\//.test(u)) { u = 'https:' + u; } else if (/^\//.test(u)) { u = FCR + u; } else if (!/^https?:/i.test(u)) { u = FCR + '/' + BUILDING + '/' + u; }
+                var rs = await fcrReq({ url: u });
+                var hits = [], idx = -1, tx = rs.text;
+                while ((idx = tx.search(/pagination|nextToken/i)) >= 0 && hits.length < 6) { hits.push(tx.slice(Math.max(0, idx - 500), idx + 900)); tx = tx.slice(idx + 900); }
+                jsInfo.push('script ' + u + ' -> http ' + rs.status + (rs.err ? ' ' + rs.err : '') + ', ' + rs.text.length + ' car., trovati ' + hits.length);
+                hits.forEach(function (x) { jsInfo.push('    ...' + x + '...'); });
+            }
+        } catch (e) { jsInfo.push('errore: ' + e.message); }
         // file da scaricare: righe DIAG + pagina di FC Research cosi' come l'ha ricevuta lo script
-        var txt = 'SRA diagnosi ricerca bin - ' + new Date().toString() + '\n\n' + lines.join('\n') + '\n\n===== PAGINA RICEVUTA DA FC RESEARCH (' + code + ') =====\n' + (fcrInvRaw || '(niente)');
+        var txt = 'SRA diagnosi ricerca bin - ' + new Date().toString() + '\n\n' + lines.join('\n') + '\n\n===== PAGINA RICEVUTA DA FC RESEARCH (' + code + ') =====\n' + (fcrInvRaw || '(niente)') +
+            '\n\n===== PEZZI SUCCESSIVI =====\n' + (fcrInvPages.join('\n\n') || '(nessuno)') + '\n\n===== SCRIPT DI FC RESEARCH =====\n' + jsInfo.join('\n');
         var blob = new Blob([txt], { type: 'text/plain' }), a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = 'sra_diagnosi_' + code + '_' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.txt';
         document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
